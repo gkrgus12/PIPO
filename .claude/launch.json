@@ -2,19 +2,6 @@
   "version": "0.0.1",
   "configurations": [
     {
-      "name": "facesign10-local",
-      "runtimeExecutable": "python",
-      "runtimeArgs": [
-        "-I",
-        "-X",
-        "utf8",
-        "../이전자료/BIBO_v1/testpage_facesign/server.py",
-        "--port",
-        "8010"
-      ],
-      "port": 8010
-    },
-    {
       "name": "pipo-app",
       "runtimeExecutable": "python",
       "runtimeArgs": [
