@@ -6,7 +6,7 @@
 
 - Python 3.11 이상
 - Git
-- 봇 집단을 만들 원본 데이터: NVIDIA Nemotron-Personas-Korea **Extended판** (아래 2번). 저장소와 Release에 봇 파일이 없어 각자 받아서 만든다. 이미 만든 봇 파일 `bibo_botpool_v0.9.parquet`이 있으면 그것을 써도 된다
+- 봇 집단을 만들 원본 데이터: NVIDIA Nemotron-Personas-Korea **Extended판** (아래 2번). 저장소에 봇 파일이 없어 각자 받아서 만든다. 이미 만든 봇 파일 `bibo_botpool_v0.9.parquet`이 있으면 그것을 써도 된다
 - 디스크 약 3.5GB (원본 약 2.85GB, 만드는 동안의 임시 파일과 결과 약 0.1GB, DB 약 0.3GB), 메모리 2GB 이상
 - Google Chrome (분석할 페이지를 저장할 때)
 
@@ -15,9 +15,8 @@
 윈도우 (PowerShell):
 
 ```powershell
-git clone https://github.com/haxxn02/SW_BIBO
-cd SW_BIBO
-git checkout dev
+git clone https://github.com/gkrgus12/PIPO
+cd PIPO
 python -m venv .venv
 .venv\Scripts\activate
 python -m pip install -e ".[app,test,pool]"
@@ -27,16 +26,14 @@ python -m playwright install chromium
 맥 (zsh):
 
 ```zsh
-git clone https://github.com/haxxn02/SW_BIBO
-cd SW_BIBO
-git checkout dev
+git clone https://github.com/gkrgus12/PIPO
+cd PIPO
 python3 -m venv .venv
 source .venv/bin/activate
 python3 -m pip install -e ".[app,test,pool]"
 python3 -m playwright install chromium
 ```
 
-- `git checkout dev`: 개발 중인 내용은 `dev` 브랜치에 있다.
 - `pool`은 봇 파일을 원본에서 만들 때 쓰는 패키지(scipy)다. 이미 만든 봇 파일을 넣기만 할 때는 빼도 된다.
 - `python -m playwright install chromium`은 페이지를 읽는 브라우저를 내려받는다 (한 번만). PIPO가 자동으로 내려받지 않으므로 직접 실행한다.
 - 가상환경을 켠 뒤에는 맥에서도 `python`으로 써도 된다. 아래부터는 `python`으로 적는다.
@@ -44,7 +41,7 @@ python3 -m playwright install chromium
 
 ## 2. 원본 데이터를 받아 봇 집단 만들기
 
-봇 집단 파일은 저장소에도 Release에도 없다. NVIDIA Nemotron-Personas-Korea Extended판에서 만든 파생물이고, 그것을 다시 배포해도 되는지 확인되지 않았기 때문이다. 그래서 각자 원본을 받아 명령 하나로 만든다.
+봇 집단 파일은 저장소에 없다. NVIDIA Nemotron-Personas-Korea Extended판에서 만든 파생물이고, 그것을 다시 배포해도 되는지 확인되지 않았기 때문이다. 그래서 각자 원본을 받아 명령 하나로 만든다.
 
 ### 2-1. 어느 판을 받나
 
@@ -89,7 +86,7 @@ python -m pipo setup --source data/nemotron-personas-dataset-ko_kr_v0.0.1/ko_KR.
 다 되면 이렇게 나온다.
 
 ```
-됨  DB: .../SW_BIBO/data/pipo.duckdb
+됨  DB: .../PIPO/data/pipo.duckdb
 됨  봇 집단: v0.9 1,000,000명 원본에서 만들어 넣음
 이미 됨  Chromium: 설치됨
 준비 끝. 다음: python -m pipo app
@@ -98,14 +95,14 @@ python -m pipo setup --source data/nemotron-personas-dataset-ko_kr_v0.0.1/ko_KR.
 여러 번 돌려도 된다. 이미 된 단계는 "이미 됨"으로 넘어간다. "안 됨"이 있으면 그 줄 아래의 명령대로 고친 뒤 다시 돌린다.
 
 - 만든 파일은 `data/pool/bibo_botpool_v0.9.parquet`이고 옆에 `bibo_botpool_v0.9.manifest.json`이 생긴다. manifest에는 원본 데이터셋 이름과 판, 원본 파일의 sha256, 채점 규칙 버전, 행 수, 만든 파일의 sha256, 라이선스 안내가 들어간다.
-- 같은 원본이면 누가 만들어도 같은 파일이 나온다. 2026-12-06에 팀이 쓰던 v0.9 파일과 100만 행 모든 값이 같은 것을 확인했다.
-- **만든 봇 집단 파일은 Extended판의 파생물이며 NVIDIA Dataset License Agreement를 따른다. 재배포 가능 여부는 각자 확인한다.**
+- 같은 원본이면 누가 만들어도 같은 파일이 나온다. 2026-12-06에 먼저 만들어 쓰던 v0.9 파일과 100만 행 모든 값이 같은 것을 확인했다.
+- **만든 봇 집단 파일은 Extended판의 파생물이며 NVIDIA Dataset License Agreement를 따른다. 원본과 만든 봇 파일을 다시 배포하지 않는다.**
 - 만들기만 하고 넣지 않으려면: `python -m pipo pool build --source <원본 경로> --out <폴더>`
 - 채점 도구가 저장소의 `tools/segment_analysis/`에 있어서, 만들기는 저장소를 받아 설치한 경우(위 1번)에만 된다.
 
 ### 2-4. 이미 만든 봇 파일이 있을 때
 
-팀 안에서 이미 나눠 가진 `bibo_botpool_v0.9.parquet`은 그대로 쓸 수 있다. `data/incoming/`에 두고 경로를 준다. 파일 이름은 바꾸지 않는다(이름에서 버전을 읽는다).
+전에 만들어 둔 `bibo_botpool_v0.9.parquet`이 있으면 그대로 쓸 수 있다. `data/incoming/`에 두고 경로를 준다. 파일 이름은 바꾸지 않는다(이름에서 버전을 읽는다).
 
 ```powershell
 python -m pipo setup --pool data\incoming\bibo_botpool_v0.9.parquet
@@ -113,7 +110,7 @@ python -m pipo setup --pool data\incoming\bibo_botpool_v0.9.parquet
 
 - 파일 이름이 `bibo_botpool_<버전>.parquet`이 아니면 버전을 직접 넣는다: `--version v0.9 --spec bot_metadata_spec_v0.9`
 - 받은 파일을 `data/pool/` 안에 두지 않는다. 그 폴더는 검사한 파일을 쓰는 곳이다.
-- 이 파일을 팀 밖으로 다시 나눠 줘도 되는지는 확인되지 않았다.
+- 이 파일을 다른 사람에게 나눠 주지 않는다 (원본 라이선스).
 
 ### 2-5. 인용
 
@@ -141,7 +138,7 @@ python -m pipo app
 
 1. Chrome에서 페이지를 열고 **끝까지 스크롤**한다 (늦게 뜨는 이미지까지 불러오게).
 2. `Ctrl+S`(맥 `⌘S`) → 형식 **"웹페이지, 전부"**(윈도우에서는 "웹페이지, 전체"로 보일 수 있다)로 저장한다. `.html` 파일과 `_files` 폴더가 생긴다.
-3. 둘을 같이 골라 **ZIP 하나**로 묶어 올린다.
+3. 둘을 같이 골라 **ZIP 하나**로 묶어 올린다. 화면 모양을 스크립트가 만드는 페이지는 형식을 "웹페이지, 단일 파일(.mhtml)"로 저장해 그 파일을 올린다.
 4. 여러 장(랜딩 → 다음 단계)은 `0_landing/`, `1_step/`처럼 폴더를 나눠 그 폴더들을 ZIP 하나로 묶는다. 이름순으로 읽는다.
 
 화면의 "파일 준비 안내"에 사진과 함께 같은 내용이 있다. 스크립트 실행, 로그인 뒤에만 보이는 화면, 주소를 넣어 자동으로 방문하는 것은 지원하지 않는다. 페이지를 읽을 때 외부 주소로 나가는 요청은 기본으로 전부 막는다.
