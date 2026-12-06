@@ -172,7 +172,7 @@ def test_invite_page_share_is_participation(tmp_path,browser_available):
 def test_product_prices_are_not_benefits():
     from pipo.harness import _benefit
     assert _benefit('최대 5만원 혜택')['amount_krw']==50000
-    assert _benefit('10만원 이상 주문 시 네이버페이 10,000원 지급')['amount_krw']==10000
+    assert _benefit('10만원 이상 주문 시 포인트 10,000원 지급')['amount_krw']==10000
     assert _benefit('어퓨 젤리 틴트 30% 8,400원 쿠폰가')['amount_krw'] is None
     assert _benefit('정가 31,900원 할인 상품') is None
     assert _benefit('[크림 20ml 증정] 세럼 71,400원') is None
