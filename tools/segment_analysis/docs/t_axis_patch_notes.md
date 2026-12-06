@@ -163,7 +163,7 @@ v0.8에서는 축 사이 상관이 최대 0.101(T1–T2)이었다. 실제 값이
 - T5와 T7의 연령대별 평균은 2.99~3.01로 평평하다(연령 이동값 없음).
 - T2와 T3의 연령대 순서는 v0.8과 같다.
 - OCEAN 점수 사이 상관은 최대 0.0018로, 합성의 전제(서로 무관)가 유지된다.
-- 롤백용으로 v0.8 결과(`bots_all_v0.8.parquet`, `bibo_botpool_v0.8.parquet`, `thresholds_v0.8.json`, v0.8 검증 보고서)를 남겼다. 개인 저장소 브랜치 `feat/spec-v0.9`, 커밋 `02babda`.
+- 롤백용으로 v0.8 결과(`bots_all_v0.8.parquet`, `bibo_botpool_v0.8.parquet`, `thresholds_v0.8.json`, v0.8 검증 보고서)를 남겼다.
 
 알고 있어야 할 것:
 

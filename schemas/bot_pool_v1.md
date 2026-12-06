@@ -1,6 +1,8 @@
 # 봇 집단 파일 형식 v1 (초안 2026-11-29, 개정 2026-11-30: 봇 집단 v0.8 반영)
 
-세그먼트 담당(팀원)이 채점한 결과를 **배포용 파일 하나**로 묶는 형식. 설치한 사람은 이 파일만 받아 `python -m pipo pool install`로 로컬 DB에 넣음. Nemotron 원본과 서술 문장은 들어가지 않음.
+채점한 결과를 **파일 하나**로 묶는 형식. 이 파일을 `python -m pipo pool install`로 로컬 DB에 넣음. Nemotron 원본과 서술 문장은 들어가지 않음.
+
+**2026-12-06부터 이 파일은 배포하지 않는다. 쓰는 사람이 원본(Nemotron-Personas-Korea Extended)을 받아 각자 만든다** (`python -m pipo setup --source <원본 parquet>` 또는 `python -m pipo pool build`). 지금 기준은 봇 집단 **v0.9**(봇 메타데이터 명세서 v0.9)이고 형식은 v0.8과 같은 40열이다. 아래의 v0.8 설명은 형식을 정할 때의 기록이다.
 
 **기준 봇 집단 (2026-11-30부터): 세그먼트 담당의 `bibo_botpool_v0.8.parquet`** (100만 명, 채점 규칙은 팀원의 봇 메타데이터 명세서 v0.8). 그 전 표본 2,500명(`v2-sample2500-20261129`, 규칙표 v2)은 임시 데이터.
 
@@ -70,7 +72,7 @@
 - `parquet_sha256`이 안 맞으면 설치를 거부함
 - `trace_level`: `none`(규칙 번호 없음, v0.8) / `rule_only`(규칙 번호까지) / `full`(원본이 있어 근거 문장까지)
 - `imported_from`: `pool import`로 만든 경우 받은 원본 파일 이름과 sha256
-- `license.status`가 `TBD`인 파일은 팀 안에서만 공유. GitHub Release에 올리기 전에 `ok`로 바꿈
+- `license`: `pool build`로 만든 파일에는 원본 라이선스 안내(`notice`)가 들어간다. 원본과 만든 파일을 다시 배포하지 않는다
 
 ## 3. 정해지지 않은 것
 
@@ -79,4 +81,4 @@
 | 주제(INT) `topic_id` 목록 확정, finance 주제 | v0.8에 14개(취미 목록 기반), finance 없음 | 세그먼트 담당 |
 | T8 사회적 증거 민감도 | 넣지 않음 (명세서 4.10) | 팀 |
 | 채점 근거(`T*_rules` 또는 근거 문장) 필요 여부 | v0.8에 없음 | 팀 |
-| Extended판 파생 파일 공개 배포 가능 여부 | TBD | 사용자 (라이선스 확인) |
+| Extended판 파생 파일 공개 배포 가능 여부 | 확인되지 않음. 그래서 배포하지 않고 각자 만든다 | |

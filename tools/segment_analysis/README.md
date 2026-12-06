@@ -6,7 +6,7 @@ Nemotron 페르소나 100만 명을 규칙으로 채점해 엔진이 읽는 봇 
 - 채점은 규칙표와 계산만 쓴다. LLM을 쓰지 않는다. 같은 입력이면 같은 결과가 나온다
 - 이 값은 페르소나의 신상과 서술에서 추정한 설정값이다. 실제 사람의 성향을 측정한 값이 아니다
 
-이 폴더는 팀 패키지(`src/pipo/`)와 따로 돈다. 팀 패키지를 import하지 않고, 팀 테스트(`tests/`)에도 포함되지 않는다.
+이 폴더는 패키지(`src/pipo/`)와 따로 돈다. 패키지를 import하지 않고, 저장소의 테스트(`tests/`)에도 포함되지 않는다. 패키지의 `pipo pool build`가 이 폴더의 스크립트를 불러 쓴다.
 
 ## v0.9에서 바뀐 것
 
@@ -22,7 +22,7 @@ T2, T3, T5, T7의 재료가 바뀌었다. T1, T4, T6, INT 14개는 v0.8과 같�
 - T7의 이름이 "개인정보 민감도"에서 "개인정보 우려 성향"으로 바뀌었다. 열 이름(`t7_privacy`, `T7`)은 그대로다
 - 축끼리 상관이 생겼다. 같은 재료를 여러 축이 나눠 쓰기 때문이다. 스피어만 상관(단계값, 100만 건 전체)이 T4–T5 +0.525, T2–T3 +0.344, T3–T5 +0.258이다. v0.8은 최대 0.101이었다
 - T7은 96%가 개인 난수다. T7로 봇을 나눠도 차이가 거의 나지 않는 것이 정상이다
-- 봇 파일 형식은 v0.8과 같은 40열이다. 파일은 저장소에 넣지 않고 따로 전달한다
+- 봇 파일 형식은 v0.8과 같은 40열이다. 파일은 저장소에 넣지 않는다. 쓰는 사람이 원본을 받아 각자 만든다 (저장소 루트에서 `python -m pipo setup --source <원본 parquet>`, 이 폴더의 코드를 그대로 실행한다)
 
 근거와 한계는 `docs/bot_metadata_spec.md`의 4.3, 4.4, 4.6, 4.8, 4.12절에 있다.
 
@@ -31,7 +31,7 @@ T2, T3, T5, T7의 재료가 바뀌었다. T1, T4, T6, INT 14개는 v0.8과 같�
 | 경로 | 내용 |
 |---|---|
 | `docs/bot_metadata_spec.md` | 채점 규칙 명세서. 규칙을 바꾸면 이 문서의 버전을 올린다 |
-| `docs/t_axis_patch_notes.md` | 성향 축 T1~T7과 INT의 패치노트. 버전마다 무엇을 왜 바꿨는지와 근거 자료. v0.8까지만 적혀 있고 v0.9 내용은 아직 없다 |
+| `docs/t_axis_patch_notes.md` | 성향 축 T1~T7과 INT의 패치노트. 버전마다 무엇을 왜 바꿨는지와 근거 자료 (v0.1 ~ v0.9) |
 | `mappings/` | 규칙 숫자와 표. 코드 안에는 숫자를 두지 않는다 |
 | `src/` | 가공 코드 |
 | `tests/` | pytest. 원본 데이터 없이 `mappings/`만으로 돈다 |
@@ -55,7 +55,7 @@ T2, T3, T5, T7의 재료가 바뀌었다. T1, T4, T6, INT 14개는 v0.8과 같�
 - NVIDIA Nemotron-Personas-Korea-Extended, 100만 행. **NGC에서 받는다.** 받은 파일은 `nemotron-personas-dataset-ko_kr_v0.0.1/ko_KR.parquet`(약 2.85GB)이다
 - **저장소에 넣지 않는다.** 이 폴더 아래 `data/`에 두면 `.gitignore`가 막는다
 - 가공 결과(`outputs/`)도 저장소에 넣지 않는다
-- Extended판에서 나온 파일을 공개 배포해도 되는지는 아직 확인하지 않았다 (저장소 README의 데이터 출처 항목)
+- 원본과 거기서 만든 파일을 다시 배포하지 않는다. 원본의 라이선스(NVIDIA Dataset License Agreement)를 따른다 (저장소 README의 데이터 출처 항목)
 
 ## 설치
 
@@ -114,7 +114,7 @@ python -X utf8 src/validate.py --input <원본> --bots outputs/bots_sample_10k.p
 | `T1` … `T7`, `T1_status` … `T7_status` | 성향 단계 1~5. 전부 `scored` |
 | `INT_<주제>` 14개, `INT_status` | 주제 관심도 1~5. 금융(finance)은 없다 |
 
-- 이 도구는 parquet만 만든다. manifest는 받는 쪽이 `python -m pipo pool import --parquet <파일> --version v0.9 --spec <명세서 버전> --install`로 만든다
+- 이 도구는 parquet만 만든다. manifest는 `python -m pipo pool build`(또는 `setup --source`)가 이 도구를 돌린 뒤 만든다. 이미 만든 parquet을 넣을 때는 `python -m pipo pool import --parquet <파일> --version v0.9 --spec <명세서 버전> --install`
 - 열 이름 대응은 `mappings/botpool_columns.json`에 있다. 엔진 형식이 바뀌면 이 파일만 고친다
 - 서술 원문, 이름·주소, OCEAN 원점수는 결과 파일에 들어가지 않는다
 

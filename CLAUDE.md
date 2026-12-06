@@ -20,10 +20,10 @@
 
 ## 작업 규칙
 - Python은 `python -I -X utf8`. 개발 설치: `python -m pip install -e ".[app,test]"`
-- 처음 준비: `python -m pipo setup --pool <봇 parquet 경로>` (DB 만들기 + 봇 넣기 + Chromium 확인, 여러 번 돌려도 됨). 점검: `python -m pipo doctor`. 화면: `python -m pipo app`. 순서는 `docs/INSTALL.md`
-- 테스트: `python -I -X utf8 -m pytest -q` (상식 검사 포함, 봇 2,000명, 약 1분)
-  - 상식 검사 끄기: `python -I -X utf8 -m pytest -q -m "not sanity"` (약 22초)
-  - 상식 검사 전체(봇 1만 명, 약 3분 25초): PowerShell `$env:PIPO_SANITY_BOTS = "10000"; python -I -X utf8 -m pytest -q` (끝나면 `Remove-Item Env:PIPO_SANITY_BOTS`), bash `PIPO_SANITY_BOTS=10000 python -I -X utf8 -m pytest -q`
+- 처음 준비: `python -m pipo setup --source <원본 parquet>` (이미 만든 봇 파일이 있으면 `--pool <봇 parquet 경로>`) (DB 만들기 + 봇 넣기 + Chromium 확인, 여러 번 돌려도 됨). 점검: `python -m pipo doctor`. 화면: `python -m pipo app`. 순서는 `docs/INSTALL.md`
+- 테스트: `python -I -X utf8 -m pytest -q` (상식 검사 포함, 봇 2,000명, 약 3분)
+  - 상식 검사 끄기: `python -I -X utf8 -m pytest -q -m "not sanity"` (약 2분)
+  - 상식 검사 전체(봇 1만 명, 더 오래 걸림): PowerShell `$env:PIPO_SANITY_BOTS = "10000"; python -I -X utf8 -m pytest -q` (끝나면 `Remove-Item Env:PIPO_SANITY_BOTS`), bash `PIPO_SANITY_BOTS=10000 python -I -X utf8 -m pytest -q`
   - 상식 검사 = `tests/test_sanity_24slots.py`(마커 `sanity`). 엔진 식·숫자를 바꿨거나 병합 전이면 1만 명으로 돌림
 - `data/`(봇 집단 파일, DB, 세그먼트 표본 `data/segment/`), `.env`, 키 파일은 git에 넣지 않음. Nemotron 다운로드는 파일명·크기를 사용자에게 확인한 뒤
 - 서브에이전트 정의: `.claude/agents/`. 화면 확인: `.claude/launch.json`의 `pipo-app`
