@@ -21,8 +21,8 @@ def _validator():
     return jsonschema.Draft202012Validator(schema)
 
 
-def test_facesign_fixture_matches_schema_v1():
-    doc = json.loads((ROOT / "fixtures" / "facesign_elements.json").read_text(encoding="utf-8"))
+def test_face_signup_fixture_matches_schema_v1():
+    doc = json.loads((ROOT / "fixtures" / "face_signup_elements.json").read_text(encoding="utf-8"))
     errors = [f"{list(e.path)}: {e.message}" for e in _validator().iter_errors(doc)]
     assert errors == []
 
@@ -47,7 +47,7 @@ def test_bot_pool_doc_lists_required_columns():
 
 
 def test_run_request_validation():
-    page = (PageSource("folder", "testpage_facesign"),)
+    page = (PageSource("folder", "testpage_face_signup"),)
     RunRequest(pages=page, age_range=(25, 34), topic="finance")
     with pytest.raises(ValueError):
         RunRequest(pages=page, age_range=(25, 34), topic=" ")

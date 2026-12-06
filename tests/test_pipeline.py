@@ -1,7 +1,7 @@
 """파이프라인 통합 테스트: run_simulation(RunRequest) 한 줄 (하네스 어댑터 -> 등급 -> DB 봇 -> 엔진 -> 저장).
 
 - DB: 메모리(":memory:") + 작은 합성 봇 집단 (pipo.pool export/install 경로 그대로)
-- 페이지: fixtures/facesign_elements.json (스키마 v1 정답지)를 fixture 어댑터(facts_override)로
+- 페이지: fixtures/face_signup_elements.json (스키마 v1 정답지)를 fixture 어댑터(facts_override)로
 - 엔진 숫자는 placeholder로 돌림 (TBD 거부는 따로 확인)
 """
 
@@ -31,8 +31,8 @@ from pipo.sample import sample_bots
 from pipo.store import open_store
 
 ROOT = Path(__file__).resolve().parents[1]
-FACESIGN = ROOT / "fixtures" / "facesign_elements.json"
-FACESIGN_PID = stored_page_id(json.loads(FACESIGN.read_text(encoding="utf-8")))  # facesign_v0@<내용 해시 12자리>
+FACE_SIGNUP = ROOT / "fixtures" / "face_signup_elements.json"
+FACE_SIGNUP_PID = stored_page_id(json.loads(FACE_SIGNUP.read_text(encoding="utf-8")))  # face_signup_v0@<내용 해시 12자리>
 AXES6 = ("T1", "T2", "T3", "T4", "T5", "T6")
 POOL_VERSION = "t-pipe-1"
 N_PERSONAS = 80
@@ -75,7 +75,7 @@ def repo(manifest: Path):
 
 
 def _req(**kw) -> RunRequest:
-    base = dict(pages=(PageSource("folder", "testpage_facesign", str(FACESIGN)),), age_range=(25, 34),
+    base = dict(pages=(PageSource("folder", "testpage_face_signup", str(FACE_SIGNUP)),), age_range=(25, 34),
                 topic="finance", n=30, seed=42, placeholders=True)
     base.update(kw)
     return RunRequest(**base)
@@ -83,8 +83,8 @@ def _req(**kw) -> RunRequest:
 
 def _variant_facts(tmp: Path) -> Path:
     """원본과 다른 page_id + 혜택 금액을 바꾼 변형."""
-    doc = json.loads(FACESIGN.read_text(encoding="utf-8"))
-    doc["page_id"] = "facesign_variant_a"
+    doc = json.loads(FACE_SIGNUP.read_text(encoding="utf-8"))
+    doc["page_id"] = "face_signup_variant_a"
     for el in doc["elements"]:
         if el.get("phase") == "funnel" and el.get("fields"):
             el["fields"] = el["fields"][:1]          # 입력 항목을 줄인 변형
@@ -97,7 +97,7 @@ def _engine_direct(repo, req: RunRequest):
     """파이프라인을 거치지 않고 같은 재료로 엔진을 직접 돌린 결과 (기대값)."""
     params = load_engine_params(ROOT / "config" / "engine_params_v1.yaml", placeholders=True).values
     sv = load_sampling(ROOT / "config" / "sampling_v1.yaml").values
-    page = build_page(json.loads(FACESIGN.read_text(encoding="utf-8")),
+    page = build_page(json.loads(FACE_SIGNUP.read_text(encoding="utf-8")),
                       load_rulebook(ROOT / "config" / "slot_rulebook_v1.csv"))
     cands = repo.candidates(req.age_range, sigma=sv["age_sigma"], k=sv["candidate_range_sigma"], topic=req.topic)
     chosen, _ = sample_bots(cands, req.age_range, req.n, req.seed, sv)
@@ -106,7 +106,7 @@ def _engine_direct(repo, req: RunRequest):
 
 def _no_writes(repo) -> None:
     assert repo.list_runs() == []
-    assert repo.get_page(FACESIGN_PID) is None
+    assert repo.get_page(FACE_SIGNUP_PID) is None
 
 
 # ---------------------------------------------------------------- 정상 경로
@@ -114,16 +114,16 @@ def _no_writes(repo) -> None:
 def test_run_saves_page_grades_run_and_events(repo):
     res = run_simulation(_req(), repo)
     assert isinstance(res, RunResult)
-    assert res.pool_version == POOL_VERSION and res.page_id == FACESIGN_PID
-    assert res.page_id.startswith("facesign_v0@") and len(res.page_id) == len("facesign_v0@") + 12
+    assert res.pool_version == POOL_VERSION and res.page_id == FACE_SIGNUP_PID
+    assert res.page_id.startswith("face_signup_v0@") and len(res.page_id) == len("face_signup_v0@") + 12
     assert res.n_bots == 30 and 0 < res.n_in_target <= 30
     assert res.has_placeholder and res.placeholder_keys
     run = repo.get_run(res.run_id)
     assert run["summary"] == res.summary and run["n_bots"] == 30 and run["topic"] == "finance"
     assert run["has_placeholder"] is True and run["config"]["role"] == "single"
-    assert run["page_id"] == FACESIGN_PID and run["config"]["facts_page_id"] == "facesign_v0"
-    assert repo.get_page(FACESIGN_PID) == {**json.loads(FACESIGN.read_text(encoding="utf-8")), "page_id": FACESIGN_PID}
-    grades = repo.get_grades(FACESIGN_PID, rulebook_version=run["rulebook_version"])
+    assert run["page_id"] == FACE_SIGNUP_PID and run["config"]["facts_page_id"] == "face_signup_v0"
+    assert repo.get_page(FACE_SIGNUP_PID) == {**json.loads(FACE_SIGNUP.read_text(encoding="utf-8")), "page_id": FACE_SIGNUP_PID}
+    grades = repo.get_grades(FACE_SIGNUP_PID, rulebook_version=run["rulebook_version"])
     assert grades and all(g["rule_id"] for g in grades)        # 등급마다 rule_id가 남음
     assert len(repo.get_bots(res.run_id)) == 30
     assert len(repo.get_sessions(res.run_id)) == 30
@@ -155,7 +155,7 @@ def test_same_request_twice_same_summary_and_events(repo):
 
 def test_grades_come_from_page_rulebook(repo):
     rules = load_rulebook(ROOT / "config" / "slot_rulebook_v1.csv")
-    page = build_page(json.loads(FACESIGN.read_text(encoding="utf-8")), rules)
+    page = build_page(json.loads(FACE_SIGNUP.read_text(encoding="utf-8")), rules)
     res = run_simulation(_req(), repo)
     rb = repo.get_run(res.run_id)["rulebook_version"]
     got = {(g["element_id"], g["grade_id"], g["level"], g["rule_id"]) for g in repo.get_grades(res.page_id,
@@ -220,13 +220,13 @@ def test_partial_path_page_runs_with_seventh_ending(repo):
 def test_variant_same_bots_same_seed_one_experiment(repo, tmp_path):
     vf = _variant_facts(tmp_path)
     res = run_simulation(_req(variant_pages=(PageSource("folder", "variant", str(vf)),)), repo)
-    assert res.experiment_id and res.variant_run_id and res.variant_page_id.startswith("facesign_variant_a@")
+    assert res.experiment_id and res.variant_run_id and res.variant_page_id.startswith("face_signup_variant_a@")
     assert res.variant_summary is not None
     a, b = repo.get_run(res.run_id), repo.get_run(res.variant_run_id)
     assert a["experiment_id"] == b["experiment_id"] == res.experiment_id
     assert a["seed"] == b["seed"] == 42
-    assert (a["page_id"], b["page_id"]) == (FACESIGN_PID, res.variant_page_id)
-    assert (a["config"]["facts_page_id"], b["config"]["facts_page_id"]) == ("facesign_v0", "facesign_variant_a")
+    assert (a["page_id"], b["page_id"]) == (FACE_SIGNUP_PID, res.variant_page_id)
+    assert (a["config"]["facts_page_id"], b["config"]["facts_page_id"]) == ("face_signup_v0", "face_signup_variant_a")
     assert (a["config"]["role"], b["config"]["role"]) == ("original", "variant")
     ua = [x["persona_uuid"] for x in repo.get_bots(res.run_id)]
     ub = [x["persona_uuid"] for x in repo.get_bots(res.variant_run_id)]
@@ -238,7 +238,7 @@ def test_variant_same_bots_same_seed_one_experiment(repo, tmp_path):
 
 
 def test_variant_identical_page_warns(repo):
-    src = (PageSource("folder", "same", str(FACESIGN)),)
+    src = (PageSource("folder", "same", str(FACE_SIGNUP)),)
     res = run_simulation(_req(variant_pages=src), repo)
     assert res.variant_summary == res.summary
     assert any("같은 페이지" in w for w in res.warnings)
@@ -246,15 +246,15 @@ def test_variant_identical_page_warns(repo):
 
 def test_variant_same_page_id_different_content_gets_own_id(repo, tmp_path):
     """원래 page_id가 같아도 내용이 다르면 DB page_id(내용 해시)가 달라 둘 다 저장된다."""
-    doc = json.loads(FACESIGN.read_text(encoding="utf-8"))
+    doc = json.loads(FACE_SIGNUP.read_text(encoding="utf-8"))
     doc["page_height_px"] = doc["page_height_px"] + 100
     p = tmp_path / "v.json"
     p.write_text(json.dumps(doc, ensure_ascii=False), encoding="utf-8")
     res = run_simulation(_req(variant_pages=(PageSource("folder", "v", str(p)),)), repo)
-    assert res.page_id == FACESIGN_PID and res.variant_page_id == stored_page_id(doc) != FACESIGN_PID
-    assert res.variant_page_id.startswith("facesign_v0@")
+    assert res.page_id == FACE_SIGNUP_PID and res.variant_page_id == stored_page_id(doc) != FACE_SIGNUP_PID
+    assert res.variant_page_id.startswith("face_signup_v0@")
     assert repo.get_page(res.variant_page_id)["page_height_px"] == doc["page_height_px"]
-    assert repo.get_page(FACESIGN_PID)["page_height_px"] == doc["page_height_px"] - 100
+    assert repo.get_page(FACE_SIGNUP_PID)["page_height_px"] == doc["page_height_px"] - 100
     assert not any("같은 페이지" in w for w in res.warnings)
 
 
@@ -274,7 +274,7 @@ def test_short_pool_warns(repo):
 # ---------------------------------------------------------------- 거부 (DB에 아무것도 남지 않음)
 
 def test_schema_violation_rejected_before_run(repo, tmp_path):
-    doc = json.loads(FACESIGN.read_text(encoding="utf-8"))
+    doc = json.loads(FACE_SIGNUP.read_text(encoding="utf-8"))
     doc["elements"][2]["score"] = 4                  # 하네스는 점수를 내지 않음
     doc["elements"][5]["kind"] = "banner"           # 목록에 없는 kind
     p = tmp_path / "bad.json"
@@ -288,7 +288,7 @@ def test_schema_violation_rejected_before_run(repo, tmp_path):
 
 
 def test_variant_schema_violation_rejected_before_any_write(repo, tmp_path):
-    doc = json.loads(FACESIGN.read_text(encoding="utf-8"))
+    doc = json.loads(FACE_SIGNUP.read_text(encoding="utf-8"))
     doc["page_id"] = "v2"
     del doc["page_height_px"]
     p = tmp_path / "bad_v.json"
@@ -308,7 +308,7 @@ def test_broken_json_rejected(repo, tmp_path):
 def test_harness_missing_message(repo, monkeypatch):
     monkeypatch.setitem(sys.modules, "pipo.harness", None)       # 모듈 없음과 같게
     with pytest.raises(HarnessUnavailableError, match="facts_override"):
-        run_simulation(_req(pages=(PageSource("folder", "testpage_facesign"),)), repo)
+        run_simulation(_req(pages=(PageSource("folder", "testpage_face_signup"),)), repo)
     _no_writes(repo)
 
 
@@ -354,10 +354,10 @@ def test_fake_harness_module_gives_same_result(repo, monkeypatch):
 
     def extract_page(sources, viewport):
         seen["sources"], seen["viewport"] = sources, viewport
-        return json.loads(FACESIGN.read_text(encoding="utf-8"))
+        return json.loads(FACE_SIGNUP.read_text(encoding="utf-8"))
 
     monkeypatch.setitem(sys.modules, "pipo.harness", types.SimpleNamespace(extract_page=extract_page))
-    srcs = (PageSource("folder", "testpage_facesign"), PageSource("url", "http://127.0.0.1:8000/step1"))
+    srcs = (PageSource("folder", "testpage_face_signup"), PageSource("url", "http://127.0.0.1:8000/step1"))
     via_harness = run_simulation(_req(pages=srcs), repo)
     via_fixture = run_simulation(_req(), repo)
     assert seen["sources"] == srcs and seen["viewport"] == (1440, 900)
@@ -369,7 +369,7 @@ def test_fake_harness_invalid_output_rejected(repo, monkeypatch):
     monkeypatch.setitem(sys.modules, "pipo.harness",
                         types.SimpleNamespace(extract_page=lambda s, v: {"schema_version": "v1", "page_id": "p"}))
     with pytest.raises(FactsValidationError, match="pipo.harness.extract_page"):
-        run_simulation(_req(pages=(PageSource("folder", "testpage_facesign"),)), repo)
+        run_simulation(_req(pages=(PageSource("folder", "testpage_face_signup"),)), repo)
     _no_writes(repo)
 
 
@@ -381,7 +381,7 @@ def test_cli_db_init_pool_install_simulate(tmp_path, manifest, capsys):
     assert "봇 집단 없음" in capsys.readouterr().out
     assert main(["pool", "install", "--manifest", str(manifest), "--db", db]) == 0
     assert json.loads(capsys.readouterr().out.strip().splitlines()[-1])["rows"] == N_PERSONAS
-    argv = ["simulate", "--facts", str(FACESIGN), "--age", "25-34", "--topic", "finance", "--n", "30",
+    argv = ["simulate", "--facts", str(FACE_SIGNUP), "--age", "25-34", "--topic", "finance", "--n", "30",
             "--seed", "42", "--placeholders", "--db", db, "--json"]
     assert main(argv) == 0
     out = json.loads(capsys.readouterr().out.strip().splitlines()[-1])
@@ -400,15 +400,15 @@ def test_cli_simulate_variant(tmp_path, manifest, capsys):
     assert main(["pool", "install", "--manifest", str(manifest), "--db", db]) == 0
     capsys.readouterr()
     vf = _variant_facts(tmp_path)
-    assert main(["simulate", "--facts", str(FACESIGN), "--variant-facts", str(vf), "--age", "25-34",
+    assert main(["simulate", "--facts", str(FACE_SIGNUP), "--variant-facts", str(vf), "--age", "25-34",
                  "--topic", "finance", "--n", "20", "--placeholders", "--db", db, "--json"]) == 0
     out = json.loads(capsys.readouterr().out.strip().splitlines()[-1])
-    assert out["variant_run_id"] and out["experiment_id"] and out["variant_page_id"].startswith("facesign_variant_a@")
+    assert out["variant_run_id"] and out["experiment_id"] and out["variant_page_id"].startswith("face_signup_variant_a@")
 
 
 def test_cli_simulate_refusals(tmp_path, manifest, capsys):
     db = (tmp_path / "pipo.duckdb").as_posix()
-    base = ["simulate", "--facts", str(FACESIGN), "--age", "25-34", "--n", "10", "--db", db]
+    base = ["simulate", "--facts", str(FACE_SIGNUP), "--age", "25-34", "--n", "10", "--db", db]
     assert main(base + ["--topic", "  ", "--placeholders"]) == 2          # 주제 공백
     assert "주제" in capsys.readouterr().err
     assert main(base + ["--topic", "finance"]) == 1                       # TBD, --placeholders 없음

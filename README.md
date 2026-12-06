@@ -76,7 +76,7 @@ HTML 추출 범위: 정적 DOM과 실제 PNG 캡처. HTML과 리소스 폴더는
 | `src/pipo/` | 패키지: 계약(`contracts.py`), 파이프라인, 엔진(`engine/`), 봇 추출, 저장 계층(`store/`, DuckDB), 리포트, 화면(`app/`), CLI |
 | `schemas/` | 요소 사실 스키마 `page_facts_v1.json`, 봇 집단 파일 형식 `bot_pool_v1.md` |
 | `config/` | 엔진 파라미터(설계 가정, TBD 표시), 추출 설정, 요소 등급 규칙표 |
-| `fixtures/` | 하네스 정답지: facesign(실제 페이지 사실), `synthetic/` 합성 7장(작동 시험용) |
+| `fixtures/` | 하네스 정답지: 얼굴 인증 가입 페이지(실제 페이지 사실), `synthetic/` 합성 7장(작동 시험용) |
 | `testpages/synthetic/` | 합성 프로모션 페이지 7장 (가상 브랜드) |
 | `tests/` | pytest |
 | `docs/` | 설치·배포 문서, `design/` 설계 문서(통합 구현계획, 엔진 계산 명세, 페이지 구조화 업무 분담서, 아키텍처) |

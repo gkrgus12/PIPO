@@ -18,7 +18,7 @@ from pipo.pipeline import run_simulation
 from pipo.report import tables as T
 from pipo.store import open_store
 
-from test_pipeline import FACESIGN, _make_pool_files, _variant_facts
+from test_pipeline import FACE_SIGNUP, _make_pool_files, _variant_facts
 
 FACTS = {
     "page_id": "p", "viewport": {"w": 375, "h": 800},
@@ -158,7 +158,7 @@ def test_run_banner_splits_warnings():
 def stored(tmp_path: Path):
     repo = open_store(":memory:")
     pool.install(repo, _make_pool_files(tmp_path))
-    req = RunRequest(pages=(PageSource("folder", str(FACESIGN), str(FACESIGN)),),
+    req = RunRequest(pages=(PageSource("folder", str(FACE_SIGNUP), str(FACE_SIGNUP)),),
                      variant_pages=(PageSource("folder", "v", str(_variant_facts(tmp_path))),),
                      age_range=(25, 34), topic="finance", n=40, seed=42, placeholders=True)
     res = run_simulation(req, repo)

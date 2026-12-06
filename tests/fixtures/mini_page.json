@@ -5,7 +5,7 @@
   "page_height_px": 3000,
   "elements": [
     {"element_id": "hero_title", "order_idx": 0, "phase": "landing", "kind": "text",
-     "bbox": [16, 80, 343, 96], "sticky": false, "text": "봄맞이 페이스사인 등록 이벤트", "text_chars": 16},
+     "bbox": [16, 80, 343, 96], "sticky": false, "text": "봄맞이 얼굴 인증 등록 이벤트", "text_chars": 16},
     {"element_id": "hero_image", "order_idx": 1, "phase": "landing", "kind": "image",
      "bbox": [0, 200, 375, 500], "alt": "얼굴 인증 그림"},
     {"element_id": "benefit_main", "order_idx": 2, "phase": "landing", "kind": "benefit",

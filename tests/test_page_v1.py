@@ -14,7 +14,7 @@ from pipo.page import ElementRule, build_page, load_page, load_rulebook, page_me
 from pipo.rng import DECISION_CODE as C
 from pipo.rng import FixedDice, RngDice
 
-FACESIGN = ROOT / "fixtures" / "facesign_elements.json"
+FACE_SIGNUP = ROOT / "fixtures" / "face_signup_elements.json"
 SCHEMA = ROOT / "schemas" / "page_facts_v1.json"
 RULES = load_rulebook(RULEBOOK)
 TOL = 1e-9
@@ -104,9 +104,9 @@ def test_bad_tristate_and_schema_version_rejected():
         build_page(doc, RULES)
 
 
-def test_facesign_fixture_loads_with_unknowns_kept():
-    doc = json.loads(FACESIGN.read_text(encoding="utf-8"))
-    page = load_page(FACESIGN, RULEBOOK)
+def test_face_signup_fixture_loads_with_unknowns_kept():
+    doc = json.loads(FACE_SIGNUP.read_text(encoding="utf-8"))
+    page = load_page(FACE_SIGNUP, RULEBOOK)
     raw = {e["element_id"]: e for e in doc["elements"]}
     for e in page.elements:
         r = raw[e.element_id]
@@ -182,8 +182,8 @@ def test_cli_runs_v1_page_without_screenshot(tmp_path, tiny_data):
     tr, pq = tiny_data
     page_dir = tmp_path / "page_only"
     page_dir.mkdir()
-    page = page_dir / "facesign_elements.json"
-    shutil.copyfile(FACESIGN, page)
+    page = page_dir / "face_signup_elements.json"
+    shutil.copyfile(FACE_SIGNUP, page)
     assert not list(page_dir.glob("*.png"))
 
     def run(out):

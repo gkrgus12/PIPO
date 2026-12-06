@@ -65,7 +65,7 @@ def test_answers_follow_the_run_not_the_page():
 
 def test_pipeline_saves_answers_on_the_run(tmp_path):
     import json
-    from test_pipeline import FACESIGN, _make_pool_files, _req
+    from test_pipeline import FACE_SIGNUP, _make_pool_files, _req
     from pipo import pool
     from pipo.contracts import PageSource
     from pipo.pipeline import run_simulation

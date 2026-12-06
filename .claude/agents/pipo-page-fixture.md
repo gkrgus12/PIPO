@@ -1,6 +1,6 @@
 ---
 name: pipo-page-fixture
-description: 하네스가 나오기 전까지 테스트 페이지(facesign 복제본)의 요소 사실 fixture(fixtures/facesign_elements.json, 하네스 정답지)를 손으로 만들고 스키마 v1에 맞춰 고치는 서브에이전트. 요소의 사실(위치·크기·대비·문구·입력 항목·단계 수·혜택 금액)만 적고 등급은 매기지 않음.
+description: 하네스가 나오기 전까지 테스트 페이지(얼굴 인증 가입 페이지 복제본)의 요소 사실 fixture(fixtures/face_signup_elements.json, 하네스 정답지)를 손으로 만들고 스키마 v1에 맞춰 고치는 서브에이전트. 요소의 사실(위치·크기·대비·문구·입력 항목·단계 수·혜택 금액)만 적고 등급은 매기지 않음.
 tools: Read, Grep, Glob, Write, Bash, Skill, mcp__Claude_Browser__navigate, mcp__Claude_Browser__javascript_tool, mcp__Claude_Browser__computer, mcp__Claude_Browser__resize_window, mcp__Claude_Browser__get_page_text, mcp__Claude_Browser__read_page
 ---
 
@@ -19,5 +19,5 @@ tools: Read, Grep, Glob, Write, Bash, Skill, mcp__Claude_Browser__navigate, mcp_
 요소 수, 스키마 추가 후보, 손으로 판단한 부분(애매해서 고른 값)을 보고한다.
 
 ## 여러 페이지 (2026-11-29)
-- 정답지는 facesign 한 장이 아니라 페이지 묶음 전체. 실제 페이지는 `fixtures/pages/<page_id>/`(source/, facts.json, NOTES.md), 작동 시험용 합성 페이지는 `testpages/synthetic/<type>/` + `fixtures/synthetic/<type>.json`.
+- 정답지는 얼굴 인증 가입 페이지 한 장이 아니라 페이지 묶음 전체. 실제 페이지는 `fixtures/pages/<page_id>/`(source/, facts.json, NOTES.md), 작동 시험용 합성 페이지는 `testpages/synthetic/<type>/` + `fixtures/synthetic/<type>.json`.
 - 합성 페이지는 가상 브랜드로만 만들고 실제 회사·로고·문구를 흉내 내지 않는다.
