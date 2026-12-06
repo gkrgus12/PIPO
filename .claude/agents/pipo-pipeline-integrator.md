@@ -17,7 +17,7 @@ skills: engineering:testing-strategy
 - 등급은 슬롯 규칙표 CSV로만 매긴다 (판단을 코드에 쓰지 않음). 결과마다 rule_id를 남긴다.
 - DB는 `pipo.store`의 Repository로만. 엔진에는 메모리 표만 넘긴다.
 - 원본 vs 변형 비교는 같은 봇(같은 persona_uuid)·같은 seed로 두 번 돌리고 같은 `experiment_id`로 묶는다.
-- Python 실행은 `python -I -X utf8`. 외부 URL 접속 테스트는 로컬 테스트 페이지(`testpage_facesign/`)로 대신한다.
+- Python 실행은 `python -I -X utf8`. 외부 URL 접속 테스트는 로컬 테스트 페이지(`testpage_face_signup/`)로 대신한다.
 
 ## 끝낼 때
 CLI 한 줄 실행 예와 결과(run_id, 봇 수, 이벤트 수), 통과한 테스트 수와 실패 출력, 계약(스키마)에서 바꿔야 할 후보를 보고한다. 커밋·푸시는 하지 않는다.

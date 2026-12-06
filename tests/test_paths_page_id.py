@@ -20,7 +20,7 @@ from pipo.contracts import PageSource
 from pipo.pipeline import page_content_sha256, run_simulation, stored_page_id
 from pipo.store import open_store
 
-from test_pipeline import FACESIGN, FACESIGN_PID, POOL_VERSION, _req, manifest, repo  # noqa: F401 (fixture)
+from test_pipeline import FACE_SIGNUP, FACE_SIGNUP_PID, POOL_VERSION, _req, manifest, repo  # noqa: F401 (fixture)
 
 ROOT = Path(__file__).resolve().parents[1]
 # 저장소 경로를 기대하는 시험은 편집 모드 설치(pip install -e)에서만 뜻이 있음. 일반 설치본으로 돌리면 건너뜀
@@ -30,7 +30,7 @@ needs_editable = pytest.mark.skipif(not EDITABLE, reason="편집 모드 설치(p
 
 
 def _facts() -> dict:
-    return json.loads(FACESIGN.read_text(encoding="utf-8"))
+    return json.loads(FACE_SIGNUP.read_text(encoding="utf-8"))
 
 
 # ---------------------------------------------------------------- page_id 규칙
@@ -38,7 +38,7 @@ def _facts() -> dict:
 def test_stored_page_id_format_and_measurement_fields_ignored():
     doc = _facts()
     pid = stored_page_id(doc)
-    assert pid == f"facesign_v0@{page_content_sha256(doc)[:12]}"
+    assert pid == f"face_signup_v0@{page_content_sha256(doc)[:12]}"
     other = copy.deepcopy(doc)
     other.update(sources=[], captured_at="2030-01-01T00:00:00Z", warnings=["다시 잼"], _notes=["메모"],
                  harness_version="x")
@@ -61,19 +61,19 @@ def test_stored_page_id_changes_with_content(change):
     else:
         new["elements"][0], new["elements"][1] = new["elements"][1], new["elements"][0]
     assert stored_page_id(new) != stored_page_id(doc)
-    assert stored_page_id(new).startswith("facesign_v0@")
+    assert stored_page_id(new).startswith("face_signup_v0@")
 
 
 def test_old_record_under_original_page_id_does_not_block(repo):
-    """예전 실행이 같은 원래 page_id(facesign_v0)를 옛 내용으로 저장해 둔 DB에서도 돈다. 옛 기록은 그대로."""
+    """예전 실행이 같은 원래 page_id(face_signup_v0)를 옛 내용으로 저장해 둔 DB에서도 돈다. 옛 기록은 그대로."""
     old = _facts()
     old["page_height_px"] = 1234
     old["elements"] = old["elements"][:3]
-    repo.save_page(old)                                        # page_id = "facesign_v0" (옛 방식)
+    repo.save_page(old)                                        # page_id = "face_signup_v0" (옛 방식)
     res = run_simulation(_req(), repo)
-    assert res.page_id == FACESIGN_PID != "facesign_v0"
-    assert repo.get_page("facesign_v0") == old
-    assert repo.get_page(FACESIGN_PID)["page_height_px"] == _facts()["page_height_px"]
+    assert res.page_id == FACE_SIGNUP_PID != "face_signup_v0"
+    assert repo.get_page("face_signup_v0") == old
+    assert repo.get_page(FACE_SIGNUP_PID)["page_height_px"] == _facts()["page_height_px"]
 
 
 def test_same_content_remeasured_reuses_page(repo, tmp_path):
@@ -85,8 +85,8 @@ def test_same_content_remeasured_reuses_page(repo, tmp_path):
     p = tmp_path / "again.json"
     p.write_text(json.dumps(doc, ensure_ascii=False), encoding="utf-8")
     b = run_simulation(_req(pages=(PageSource("folder", "again", str(p)),)), repo)
-    assert a.page_id == b.page_id == FACESIGN_PID
-    assert repo.get_page(FACESIGN_PID)["captured_at"] == _facts()["captured_at"]
+    assert a.page_id == b.page_id == FACE_SIGNUP_PID
+    assert repo.get_page(FACE_SIGNUP_PID)["captured_at"] == _facts()["captured_at"]
     assert a.summary == b.summary
 
 
@@ -167,10 +167,10 @@ def test_cli_simulate_from_other_folder_with_env_db(monkeypatch, tmp_path, manif
     assert main(["db", "init"]) == 0 and db.is_file()
     assert main(["pool", "install", "--manifest", str(manifest)]) == 0
     capsys.readouterr()
-    assert main(["simulate", "--facts", str(FACESIGN), "--age", "25-34", "--topic", "finance", "--n", "20",
+    assert main(["simulate", "--facts", str(FACE_SIGNUP), "--age", "25-34", "--topic", "finance", "--n", "20",
                  "--seed", "42", "--placeholders", "--json"]) == 0
     out = json.loads(capsys.readouterr().out.strip().splitlines()[-1])
-    assert out["page_id"] == FACESIGN_PID and out["pool_version"] == POOL_VERSION and out["n_events"] > 0
+    assert out["page_id"] == FACE_SIGNUP_PID and out["pool_version"] == POOL_VERSION and out["n_events"] > 0
     with open_store(db) as r:
-        assert r.get_run(out["run_id"])["config"]["facts_page_id"] == "facesign_v0"
+        assert r.get_run(out["run_id"])["config"]["facts_page_id"] == "face_signup_v0"
     assert not (work / "data").exists()

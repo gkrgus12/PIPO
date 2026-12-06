@@ -1,7 +1,7 @@
 """PIPO 명령행: `python -I -X utf8 -m pipo <명령> ...`.
 
 simulate: 요소 사실(또는 하네스) -> 등급 -> DB 봇 추출 -> 엔진 -> DB 저장. `pipo.pipeline.run_simulation` 하나만 부름
-  python -I -X utf8 -m pipo simulate --facts fixtures/facesign_elements.json --age 25-34 --topic finance \
+  python -I -X utf8 -m pipo simulate --facts fixtures/face_signup_elements.json --age 25-34 --topic finance \
       --n 1000 --seed 42 [--variant-facts <json>] [--placeholders] [--db <DB 파일>]
   --db 기본값: 환경변수 PIPO_DB -> 저장소면 <PIPO>/data/pipo.duckdb -> 설치본이면 사용자 데이터 폴더 (pipo.paths)
 db init: DB 파일과 테이블 만들기

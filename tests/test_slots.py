@@ -344,7 +344,7 @@ def test_s23_social_dependency(invite, level):
 # ---------- 실제 정답지: 새 필드 없이도 돈다 ----------
 
 def test_existing_fixture_grades_without_new_fields():
-    d = json.loads((ROOT / "fixtures" / "facesign_elements.json").read_text(encoding="utf-8"))
+    d = json.loads((ROOT / "fixtures" / "face_signup_elements.json").read_text(encoding="utf-8"))
     g = grade_slots(d, RULES)
     assert g.elements                                   # 크기·대비·글자·위치 같은 지금 사실로 매겨지는 슬롯이 있음
     assert "purchase_burden" not in g.page              # 사실이 없으면 등급 없음 (숫자로 채우지 않음)

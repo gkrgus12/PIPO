@@ -6,9 +6,9 @@
 
 | 항목 | 상태 | 막는 것 |
 |---|---|---|
-| 코드 라이선스 (MIT / Apache-2.0) | TBD | `LICENSE` 파일, `pyproject.toml`의 `license`, 공개 README |
+| 코드 라이선스 | MIT로 정함 (2026-12-07). `LICENSE`, `pyproject.toml`의 `license` | |
 | 봇 집단 파일 공개 배포 가능 여부 (Extended판 파생물) | 확인되지 않음. 그래서 배포하지 않는다 (1장) | 확인되면 Release 첨부를 다시 검토 |
-| 팀 저장소 `SW_BIBO` 주소 | https://github.com/haxxn02/SW_BIBO (2026-11-30 비공개) | INSTALL.md의 `git clone` 줄 |
+| 저장소 주소 | https://github.com/gkrgus12/PIPO | INSTALL.md의 `git clone` 줄 |
 
 ## 1. 봇 집단 파일: 올리지 않는다, 각자 만든다 (2026-12-06)
 
@@ -48,12 +48,12 @@ Extended판 파생물의 재배포가 허용되는 것으로 확인되면 Releas
 3. 버전: `pyproject.toml`의 `version`을 올린다 (지금 `0.1.0.dev0`)
 4. wheel: `python -m pip wheel . --no-deps -w dist`. 시험했다. wheel 안에 `pipo/config/*`, `pipo/schemas/page_facts_v1.json`, `pipo/sql/schema.sql`이 들어 있다
 5. 새 가상환경에 `pip install dist/<wheel>`을 하고, 저장소 밖 폴더에서 `db init`·`pool install`·`simulate`를 돌린다
-6. 라이선스가 정해지면 `pyproject.toml`에 `license`·`readme`를 채우고 `LICENSE` 파일을 더한다
+6. 라이선스: MIT (`LICENSE`, `pyproject.toml`의 `license`·`readme`)
 7. PyPI 업로드(`twine upload`)는 이름 `pipo`가 비어 있는지와 라이선스를 확인한 뒤 사용자가 한다. 먼저 TestPyPI로 해 본다
 
-## 3. 코드 라이선스 후보와 데이터 라이선스의 관계
+## 3. 코드 라이선스와 데이터 라이선스의 관계
 
-`LICENSE` 파일은 아직 만들지 않았다. 고르는 것은 사용자(팀)가 한다.
+코드는 MIT다(`LICENSE`, 저작권자 PIPO 팀). 아래 표는 고를 때 본 것이다.
 
 | | MIT | Apache-2.0 |
 |---|---|---|

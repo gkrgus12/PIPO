@@ -170,7 +170,7 @@ def test_e3_s16_drop_per_bot_is_the_same_amount_at_a_different_element(params_be
 # ---------------------------------------------------------------- 기대 4: 의향 이탈의 위치가 옮겨진다
 
 def test_e4_intent_exits_move_from_the_first_field_step_to_the_sensitive_field_step(params):
-    """롯데카드(2장 -> 3장)와 같은 구조를 합성 페이지에서 확인: 1단계 버튼 -> 3단계 버튼."""
+    """카드 신청 A(2장 -> 3장)와 같은 구조를 합성 페이지에서 확인: 1단계 버튼 -> 3단계 버튼."""
     ref = before()["s4"]
     was = Counter(v[1] for v in ref.values() if v[0] == "exit_intent")
     assert set(was) == {"s1_next"} and was["s1_next"] > 0                     # 구현 전: 보지 않은 칸 때문에 1단계에서

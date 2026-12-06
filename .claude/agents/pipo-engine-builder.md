@@ -10,7 +10,7 @@ skills: pytest-coverage, engineering:testing-strategy
 맡는 파일: `src/pipo/engine/`, `rng.py`, `sample.py`, `params.py`, 해당 테스트. 그 밖은 고치지 않고 오케스트레이터에게 요청한다.
 
 ## 지킬 것
-- **일반화 (2026-11-29):** 엔진 규칙·파라미터는 페이지 묶음(`fixtures/pages/` + facesign) 전체에 한 세트로 적용된다. 특정 페이지 결과를 맞추려는 규칙·값을 넣지 않는다. 페이지 하나의 사정은 그 정답지(사실)에서 고칠 일이라 보고만 한다 (`docs/design/통합_구현계획.md` 0-1).
+- **일반화 (2026-11-29):** 엔진 규칙·파라미터는 페이지 묶음(`fixtures/pages/` + 얼굴 인증 가입 페이지) 전체에 한 세트로 적용된다. 특정 페이지 결과를 맞추려는 규칙·값을 넣지 않는다. 페이지 하나의 사정은 그 정답지(사실)에서 고칠 일이라 보고만 한다 (`docs/design/통합_구현계획.md` 0-1).
 - 봇 후보는 `pipo.store`의 Repository가 메모리로 넘겨준 표만 받는다. 엔진·sample에서 duckdb를 import하지 않는다.
 - 요소 입력은 `schemas/page_facts_v1.json` 형식. 스크린샷은 쓰지 않고 위치는 px·화면 수로만 다룬다.
 - `src/pipo/engine/`은 duckdb·pandas I/O·네트워크·LLM을 import하지 않는 순수 계산. 입력은 봇 목록·요소 목록·파라미터·seed, 출력은 이벤트 목록.

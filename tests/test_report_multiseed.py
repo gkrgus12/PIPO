@@ -17,7 +17,7 @@ from pipo.pipeline import run_simulation
 from pipo.report import multiseed as M
 from pipo.store import open_store
 
-from test_pipeline import FACESIGN, _make_pool_files, _variant_facts
+from test_pipeline import FACE_SIGNUP, _make_pool_files, _variant_facts
 from test_report import FACTS
 
 
@@ -110,7 +110,7 @@ def repo(tmp_path: Path):
 
 
 def _req(seed, variant=None):
-    return RunRequest(pages=(PageSource("folder", str(FACESIGN), str(FACESIGN)),),
+    return RunRequest(pages=(PageSource("folder", str(FACE_SIGNUP), str(FACE_SIGNUP)),),
                       variant_pages=(PageSource("folder", str(variant), str(variant)),) if variant else None,
                       age_range=(25, 34), topic="finance", n=40, seed=seed, placeholders=True)
 
@@ -131,7 +131,7 @@ def test_multiseed_from_pipeline(repo, tmp_path):
     assert len(rows) == len(facts["elements"])
 
     # 원본 vs 원본 자신: seed마다 Δ = 0
-    same = [run_simulation(_req(s, FACESIGN), repo) for s in seeds]
+    same = [run_simulation(_req(s, FACE_SIGNUP), repo) for s in seeds]
     for s, res in zip(seeds, same):
         assert repo.get_run(res.variant_run_id)["seed"] == s   # 변형도 같은 seed
     c = M.compare_seeds([{"seed": s, "base_summary": r.summary, "variant_summary": r.variant_summary}

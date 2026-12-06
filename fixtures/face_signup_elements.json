@@ -1,8 +1,7 @@
 {
   "_notes": [
     "사실만 기록. 등급(1~5)·점수·좋고 나쁨 판단 없음. 등급은 규칙표 CSV가 정함.",
-    "manual-v1 (2026-11-29 재측정): 로컬 복제본 ../이전자료/BIBO_v1/testpage_facesign 를 server.py --port 8010 으로 띄우고 URL /npay/facesign_10/ (mock_state 파라미터 없음 = guest, 비로그인 401 분기)을 Claude 내장 브라우저로 염. BIBO/testpage_facesign/ 에는 logs/ 만 있고 HTML이 없어 sources[0].ref는 실제 페이지 폴더를 가리킴.",
-    "sources[0].sha256 = 폴더 안 site/ 와 mock/ 의 파일을 상대경로 정렬 순서로 (상대경로 UTF-8, 0x00, 파일 바이트, 0x00) 이어 붙인 sha256 (112개 파일). logs/·tools/·README·server.py 제외.",
+    "공개 저장소용으로 고친 판: 처음에는 실제 행사 페이지의 로컬 복제본을 재서 만들었다. 브랜드, 매장, 사람 이름, 주소, 문구의 고유한 말은 가상의 것(누리페이 얼굴결제)으로 바꿨다. 잰 값(위치, 크기, 색, 글자 수, 금액 사실)은 그때 잰 그대로라 text의 길이와 text_chars가 다를 수 있다.",
     "funnel 단계 장(sources index 1 이상)은 없음. CTA를 누른 뒤 화면은 입력으로 받지 않았고, funnel 요소 4개는 landing 문구에서 손으로 뽑음(source=manual_from_page_text, step_no도 손으로 정함). funnel 요소는 이 페이지 문구·href를 손으로 옮긴 것이라, CTA href가 funnel 요소가 가리키는 주소와 같다는 것은 sources 안에서 확인되는 사실임(아래 destination 규칙).",
     "뷰포트: CSS 375x812, devicePixelRatio 2, 모바일 UA (Android Chrome 에뮬레이션). document.documentElement.scrollHeight = 7920 (600px씩 끝까지 스크롤한 뒤 맨 위로 돌아와 측정).",
     "bbox = [x, y_top, w, h] CSS px, 문서 기준(getBoundingClientRect().top + scrollY, 반올림). 여러 DOM 노드를 묶은 요소는 노드 bbox의 합집합(폭·높이 1px 이하인 .blind 노드 제외). 재측정한 버튼 5개·섹션 bbox는 v0 값과 같아 바꾸지 않음.",
@@ -11,7 +10,7 @@
     "cta_floating 툴팁(.tooltip02, 글자는 배경 이미지 + blind 텍스트)의 bbox는 약 [79, 696~703, 218, 33]: CSS 애니메이션(Bounce)으로 위아래로 움직임. 별도 요소로 두지 않고 cta_floating.text·benefit에 넣음.",
     "contrast = WCAG 2.x 대비비 (L1 + 0.05) / (L2 + 0.05), L1 >= L2. L = 0.2126 R + 0.7152 G + 0.0722 B, 각 채널 c = sRGB/255, c <= 0.04045 이면 c/12.92, 아니면 ((c + 0.055)/1.055)^2.4. 소수 2자리 반올림. #FFFFFF/#000000 = 21.0, #000000/#00DE5A = 11.6.",
     "fg = 버튼 글자 노드의 getComputedStyle color (cta_floating은 a.btn > span, 나머지는 a.btn 자체), bg = a.btn의 background-color. 모두 불투명 단색, background-image none, opacity 1이라 조상까지 올라가지 않음. font_px = 같은 글자 노드의 font-size (모두 17px, weight 700).",
-    "text 측정 규칙: body 안 텍스트 노드 중 조상에 display:none이 없고(.blind 대체 텍스트 포함), 노드 Range의 왼쪽 위 점이 요소 bbox 안에 있는 것을 문서 순서대로 공백 하나로 이어 붙임(노드 안 연속 공백도 하나로). a.btn 안 글자와 floating_area 안 글자는 텍스트 블록에서 뺌. text = 앞 80자, text_chars = 전체 길이(공백 포함). 인라인 태그 경계에도 공백이 들어가 '3,400 원', '커넥트 로'처럼 보일 수 있음.",
+    "text 측정 규칙: body 안 텍스트 노드 중 조상에 display:none이 없고(.blind 대체 텍스트 포함), 노드 Range의 왼쪽 위 점이 요소 bbox 안에 있는 것을 문서 순서대로 공백 하나로 이어 붙임(노드 안 연속 공백도 하나로). a.btn 안 글자와 floating_area 안 글자는 텍스트 블록에서 뺌. text = 앞 80자, text_chars = 전체 길이(공백 포함). 인라인 태그 경계에도 공백이 들어가 '3,400 원', '누리단말 로'처럼 보일 수 있음.",
     "v0 대비 바뀐 text_chars: hero_accum_rolling 46 → 24 (bbox 22px 안에는 롤링 항목 하나만 들어감). 나머지 12개 텍스트 요소는 v0 값과 같음. hero_title.text는 v0의 '/' 구분 요약 대신 측정 원문으로 바꿈.",
     "hero_title·cta_floating 툴팁·participation_benefit·survey_benefit 안 그림의 글자는 이미지. text는 .blind 대체 텍스트, alt는 img alt 속성. 이미지 속 글자의 대비는 계산하지 않음.",
     "hero_title 제목은 CSS 애니메이션으로 '얼굴로 결제하면 10% 적립' ↔ '한 번만 결제해도 10% 적립 최대 5만원'이 번갈아 보임. text에는 blind 텍스트 전부를 넣음.",
@@ -20,12 +19,12 @@
     "notice_block(유의사항)은 처음부터 펼쳐진 상태(class 'notice open'). text_chars는 펼친 전체.",
     "benefit.type: 'max' = 문구에 '최대 …'가 있는 정률 적립(10%, 상한 5만원). 'lottery' = 문구나 이미지 alt에 '추첨' 또는 '당첨'. survey_benefit.amount_krw는 추첨 상품 중 가장 큰 금액(5만원; 3만원·1만원 등급도 있음). 'min' = 문구에 '최소 …'가 있는 보장 금액(amount_krw = 보장 금액). cta_floating 툴팁 '최소 3천원 당첨'은 '당첨'도 있지만 '최소'가 있어 min, amount_krw=3000(2026-11-29 스키마에 min 추가 후 lottery → min). benefit.text는 근거 원문(여러 노드면 ' / '로 이음).",
     "urgency: 'deadline'은 문구에 종료일이 보이는 요소(hero_title의 '10.12 - 11.30', notice_block의 '2026년 11월 30일'). deadline_at은 연·월·일이 다 적힌 notice_block만 '2026-11-30', hero_title은 연도가 없어 null. 한정 수량 문구는 없음.",
-    "destination (2026-11-29 재판정, PROGRESS.md 결정 D1): ① href가 funnel 요소 evidence에 적힌 이동 대상과 같으면 funnel_step_<그 요소 step_no>. funnel_app_open(step_no 1)의 evidence가 cta_floating href '/npay/npayapp_secret2026/payment'(guest 분기 APP_INSTALL_URL)를 그 단계의 근거로 적고 있으므로, 이 href로 가는 CTA는 funnel_step_1. 그 주소의 페이지 자체는 sources에 없지만 'funnel 1단계 요소가 나타내는 곳으로 이동'은 이 페이지 마크업·JS에서 확인되는 사실임. ② funnel 요소가 나타내지 않는 다른 문서(/npay/facesignmap 매장 지도, naver.me 설문)는 external. ③ href가 마크업 기본값이라 실제 이동 대상이 페이지에 없으면 unknown(목적지를 문구로 추측하지 않음). ④ 같은 문서 안 앵커로 실제 이동하면 same_page(이 페이지 CTA 중 해당 없음). ⑤ 누르면 이동 없이 그 자리에서 참여가 끝나는(JS가 완료 문구를 띄우는 등) 버튼은 in_place(이 페이지 CTA 중 해당 없음: cta_face_register는 클릭 로그만 보내고 완료 처리가 없어 ③의 unknown). external_url = 측정 시 a.href로 풀린 절대 URL(로컬 복제본이라 /npay/… 는 http://localhost:8010 으로 풀림; 원본 사이트에서는 campaign2.naver.com 쪽 경로). '#/'인 cta_face_register만 null. cta_floating은 destination이 funnel_step_1로 바뀌었지만 external_url 값은 v1 측정 그대로 둠(필드 변경 범위 밖).",
+    "destination (2026-11-29 재판정, 결정 D1): ① href가 funnel 요소 evidence에 적힌 이동 대상과 같으면 funnel_step_<그 요소 step_no>. funnel_app_open(step_no 1)의 evidence가 cta_floating href '/nuripay/app_event/payment'(guest 분기 APP_INSTALL_URL)를 그 단계의 근거로 적고 있으므로, 이 href로 가는 CTA는 funnel_step_1. 그 주소의 페이지 자체는 sources에 없지만 'funnel 1단계 요소가 나타내는 곳으로 이동'은 이 페이지 마크업·JS에서 확인되는 사실임. ② funnel 요소가 나타내지 않는 다른 문서(/nuripay/facepay_map 매장 지도, 설문 주소)는 external. ③ href가 마크업 기본값이라 실제 이동 대상이 페이지에 없으면 unknown(목적지를 문구로 추측하지 않음). ④ 같은 문서 안 앵커로 실제 이동하면 same_page(이 페이지 CTA 중 해당 없음). ⑤ 누르면 이동 없이 그 자리에서 참여가 끝나는(JS가 완료 문구를 띄우는 등) 버튼은 in_place(이 페이지 CTA 중 해당 없음: cta_face_register는 클릭 로그만 보내고 완료 처리가 없어 ③의 unknown). external_url = 측정 시 a.href로 풀린 절대 URL(로컬 복제본이라 /nuripay/… 는 http://localhost:8010 으로 풀림; 원본 사이트에서는 실제 사이트의 다른 경로). '#/'인 cta_face_register만 null. cta_floating은 destination이 funnel_step_1로 바뀌었지만 external_url 값은 v1 측정 그대로 둠(필드 변경 범위 밖).",
     "funnel fields=null은 '페이지에 입력 항목이 적혀 있지 않음(모름)'이고 0개라는 뜻이 아님. required=null도 '모름'. 약관 동의(consent) 단계는 페이지 문구에 근거가 없어 만들지 않음.",
     "요소 목록에 없는 보이는 글: p.store_notice [y≈1471] '일부 매장 운영 상황에 따라 얼굴 결제가 불가할 수 있으니 방문 전 매장에 확인해 보세요.'(50자, cta_store_map_top 아래), p.event_notice [y≈2972] '매장 운영 상황에 따라 얼굴 결제가 불가할 수 있어요'(cta_store_map_howto 아래), hero_accum_rolling 두 번째 롤링 항목. order_idx를 지키려고 v0 범위 그대로 둠.",
-    "fixtures/facesign_screenshot.png는 v0 때 만든 이어 붙인 캡처(375x7920). v1부터 스크린샷은 입출력에 쓰지 않으며(팀 결정) 이번에 새로 만들거나 고치지 않음."
+    "v0 때는 이어 붙인 캡처(375x7920)가 있었다. v1부터 스크린샷은 입출력에 쓰지 않으며(팀 결정) 이번에 새로 만들거나 고치지 않음."
   ],
-  "page_id": "facesign_v0",
+  "page_id": "face_signup_v0",
   "schema_version": "v1",
   "captured_at": "2026-11-29",
   "mock_state": "guest",
@@ -84,12 +83,12 @@
       "y_top_pct": 0.0437,
       "sticky": false,
       "interactive": false,
-      "text": "GS25 판교점 박*영님 3,400 원 적립",
+      "text": "가람편의점 한빛점 김*리님 3,400 원 적립",
       "text_chars": 24,
       "urgency": "none",
       "source": "dom",
       "evidence": [
-        "div.point_info: span.store 'GS25 판교점' span.user '박*영님' span.point '3,400' span.point_text '원 적립' (두 번째 항목 '세븐일레븐 신촌점 …'은 bbox 아래에 있어 롤링으로 번갈아 보임)"
+        "div.point_info: span.store '가람편의점 한빛점' span.user '김*리님' span.point '3,400' span.point_text '원 적립' (두 번째 항목 '누리마트 새봄점 …'은 bbox 아래에 있어 롤링으로 번갈아 보임)"
       ]
     },
     {
@@ -136,10 +135,10 @@
         "cap_krw": 50000,
         "text": "결제할 때마다 10% 적립 월 최대 5만원까지 받을 수 있어요"
       },
-      "alt": "Npay 포인트 월 최대 50,000원",
+      "alt": "누리페이 포인트 월 최대 50,000원",
       "source": "dom",
       "evidence": [
-        "section.participation: div.badge '참여 조건', strong.section_title '결제할 때마다 10% 적립', p.section_desc '월 최대 5만원까지 받을 수 있어요', img_point.svg alt='Npay 포인트 월 최대 50,000원'"
+        "section.participation: div.badge '참여 조건', strong.section_title '결제할 때마다 10% 적립', p.section_desc '월 최대 5만원까지 받을 수 있어요', img_point.svg alt='누리페이 포인트 월 최대 50,000원'"
       ]
     },
     {
@@ -156,12 +155,12 @@
       "y_top_pct": 0.133,
       "sticky": false,
       "interactive": false,
-      "text": "적립 조건 & 매장 네이버페이 페이스사인으로 결제하면 혜택 받아요",
+      "text": "적립 조건 & 매장 누리페이 얼굴결제으로 결제하면 혜택 받아요",
       "text_chars": 36,
       "urgency": "none",
       "source": "dom",
       "evidence": [
-        "section.condition_store: div.badge '적립 조건 & 매장' + strong.section_title '네이버페이 페이스사인으로 결제하면 혜택 받아요'"
+        "section.condition_store: div.badge '적립 조건 & 매장' + strong.section_title '누리페이 얼굴결제으로 결제하면 혜택 받아요'"
       ]
     },
     {
@@ -184,12 +183,12 @@
       "urgency": "none",
       "interaction": "tap",
       "contrast": 21.0,
-      "href": "/npay/facesignmap",
+      "href": "/nuripay/facepay_map",
       "destination": "external",
-      "external_url": "http://localhost:8010/npay/facesignmap",
+      "external_url": "http://localhost:8010/nuripay/facepay_map",
       "evidence": [
-        "<a href=\"/npay/facesignmap\" class=\"btn\">내 주변 매장 찾기</a> (section.condition_store, JS renderStoreMapLinks가 href를 넣음)",
-        "destination=external: /npay/facesignmap(매장 지도)은 funnel 요소 4개 어느 evidence에도 이동 대상으로 나오지 않는 다른 문서"
+        "<a href=\"/nuripay/facepay_map\" class=\"btn\">내 주변 매장 찾기</a> (section.condition_store, JS renderStoreMapLinks가 href를 넣음)",
+        "destination=external: /nuripay/facepay_map(매장 지도)은 funnel 요소 4개 어느 evidence에도 이동 대상으로 나오지 않는 다른 문서"
       ],
       "font_px": 17,
       "source": "dom"
@@ -209,7 +208,7 @@
       "sticky": false,
       "interactive": true,
       "interaction": "tap",
-      "text": "다양한 브랜드에서 얼굴로 결제할 수 있어요 로고를 클릭하여 근처의 커넥트 매장을 볼 수 있어요 일부 매장 운영 상황에 따라 얼굴 결제가 불가할 ",
+      "text": "다양한 브랜드에서 얼굴로 결제할 수 있어요 로고를 클릭하여 근처의 누리단말 매장을 볼 수 있어요 일부 매장 운영 상황에 따라 얼굴 결제가 불가할 ",
       "text_chars": 126,
       "urgency": "none",
       "source": "dom",
@@ -231,12 +230,12 @@
       "y_top_pct": 0.2835,
       "sticky": false,
       "interactive": false,
-      "text": "이벤트 참여 방법 첫 번째 페이스사인 미리 등록하고 아래 버튼으로 미리 얼굴 등록 하기",
+      "text": "이벤트 참여 방법 첫 번째 얼굴결제 미리 등록하고 아래 버튼으로 미리 얼굴 등록 하기",
       "text_chars": 48,
       "urgency": "none",
       "source": "dom",
       "evidence": [
-        "section.event strong.title '이벤트 참여 방법' + 첫 번째 li (badge '첫 번째', strong '페이스사인 미리 등록하고', p '아래 버튼으로 미리 얼굴 등록 하기'), a.btn 제외"
+        "section.event strong.title '이벤트 참여 방법' + 첫 번째 li (badge '첫 번째', strong '얼굴결제 미리 등록하고', p '아래 버튼으로 미리 얼굴 등록 하기'), a.btn 제외"
       ]
     },
     {
@@ -264,8 +263,8 @@
       "external_url": null,
       "evidence": [
         "<a href=\"#/\" class=\"btn\">얼굴 등록하기</a> (section.event 첫 번째 li)",
-        "JS renderLandingUrls: 공통변수 2faceclick.LandingURL이 있을 때만 href를 바꿈. mock에 값이 없어 '#/' 그대로",
-        "destination=unknown (in_place 아님): 누르면 JS bindClickLogs가 클릭 로그(sendTrackingCode·nclk_v2)만 보내고, 같은 자리에서 참여를 끝내는 처리(완료 문구·상태 변경)는 없음. '#/'는 마크업 기본값이고 실제 이동 대상(2faceclick.LandingURL)이 mock에 없어 페이지에서 알 수 없음. 문구 '얼굴 등록하기'와 FAQ·howto_step1 맥락은 funnel_face_register(step_no 3)와 겹치지만 목적지를 추측하지 않음"
+        "JS renderLandingUrls: 공통변수 LandingURL이 있을 때만 href를 바꿈. mock에 값이 없어 '#/' 그대로",
+        "destination=unknown (in_place 아님): 누르면 JS bindClickLogs가 클릭 로그만 보내고, 같은 자리에서 참여를 끝내는 처리(완료 문구·상태 변경)는 없음. '#/'는 마크업 기본값이고 실제 이동 대상(LandingURL)이 mock에 없어 페이지에서 알 수 없음. 문구 '얼굴 등록하기'와 FAQ·howto_step1 맥락은 funnel_face_register(step_no 3)와 겹치지만 목적지를 추측하지 않음"
       ],
       "font_px": 17,
       "source": "dom"
@@ -284,12 +283,12 @@
       "y_top_pct": 0.3275,
       "sticky": false,
       "interactive": false,
-      "text": "두 번째 매장 내 Npay 단말기로 Npay의 결제 단말기 커넥트 로 결제",
+      "text": "두 번째 매장 내 누리페이 단말기로 누리페이의 결제 단말기 누리단말 로 결제",
       "text_chars": 41,
       "urgency": "none",
       "source": "dom",
       "evidence": [
-        "section.event 두 번째 li의 버튼 위 부분 (badge '두 번째', strong '매장 내 Npay 단말기로', p 'Npay의 결제 단말기 커넥트로 결제', img_event.svg)"
+        "section.event 두 번째 li의 버튼 위 부분 (badge '두 번째', strong '매장 내 누리페이 단말기로', p '누리페이의 결제 단말기 누리단말로 결제', img_event.svg)"
       ]
     },
     {
@@ -312,12 +311,12 @@
       "urgency": "none",
       "interaction": "tap",
       "contrast": 21.0,
-      "href": "/npay/facesignmap",
+      "href": "/nuripay/facepay_map",
       "destination": "external",
-      "external_url": "http://localhost:8010/npay/facesignmap",
+      "external_url": "http://localhost:8010/nuripay/facepay_map",
       "evidence": [
-        "<a href=\"/npay/facesignmap\" class=\"btn\">내 주변 매장 찾기</a> (section.event 두 번째 li)",
-        "destination=external: /npay/facesignmap(매장 지도)은 funnel 요소 4개 어느 evidence에도 이동 대상으로 나오지 않는 다른 문서"
+        "<a href=\"/nuripay/facepay_map\" class=\"btn\">내 주변 매장 찾기</a> (section.event 두 번째 li)",
+        "destination=external: /nuripay/facepay_map(매장 지도)은 funnel 요소 4개 어느 evidence에도 이동 대상으로 나오지 않는 다른 문서"
       ],
       "font_px": 17,
       "source": "dom"
@@ -336,12 +335,12 @@
       "y_top_pct": 0.3872,
       "sticky": false,
       "interactive": false,
-      "text": "세 번째 얼굴로 결제하면 적립 완료! 페이스사인 을 선택해서 결제하면 Npay 포인트로 10%가 적립돼요",
+      "text": "세 번째 얼굴로 결제하면 적립 완료! 얼굴결제 을 선택해서 결제하면 누리페이 포인트로 10%가 적립돼요",
       "text_chars": 58,
       "urgency": "none",
       "source": "dom",
       "evidence": [
-        "section.event 세 번째 li (badge '세 번째', strong '얼굴로 결제하면 적립 완료!', p '페이스사인을 선택해서 결제하면 Npay 포인트로 10%가 적립돼요', img_event2.png)"
+        "section.event 세 번째 li (badge '세 번째', strong '얼굴로 결제하면 적립 완료!', p '얼굴결제을 선택해서 결제하면 누리페이 포인트로 10%가 적립돼요', img_event2.png)"
       ]
     },
     {
@@ -358,7 +357,7 @@
       "y_top_pct": 0.4348,
       "sticky": false,
       "interactive": false,
-      "text": "더 나은 결제 경험을 위해 의견을 들려주세요 페이스사인 결제를 이용하며 불편을 겪었다면 아래 설문에 참여해주세요. Npay 포인트 5만원 / 3",
+      "text": "더 나은 결제 경험을 위해 의견을 들려주세요 얼굴결제 결제를 이용하며 불편을 겪었다면 아래 설문에 참여해주세요. 누리페이 포인트 5만원 / 3",
       "text_chars": 102,
       "urgency": "none",
       "benefit": {
@@ -366,13 +365,13 @@
         "amount_krw": 50000,
         "rate_pct": null,
         "cap_krw": null,
-        "text": "Npay 포인트 5만원 / 3만원 / 1만원 (이미지 alt: Npay 포인트 추첨 최대 50,000원)"
+        "text": "누리페이 포인트 5만원 / 3만원 / 1만원 (이미지 alt: 누리페이 포인트 추첨 최대 50,000원)"
       },
-      "alt": "Npay 포인트 추첨 최대 50,000원",
+      "alt": "누리페이 포인트 추첨 최대 50,000원",
       "source": "dom",
       "evidence": [
-        "section.survey > .hr_inner (a.btn 제외): strong.survey_title, img_survey_point.png alt='Npay 포인트 추첨 최대 50,000원', p.survey_text, p.alert_text",
-        "[notice_block] '설문 참여자 중 추첨을 통해 Npay 포인트 5만원(10명), 3만원(100명), 1만원(300명)을 지급합니다.'"
+        "section.survey > .hr_inner (a.btn 제외): strong.survey_title, img_survey_point.png alt='누리페이 포인트 추첨 최대 50,000원', p.survey_text, p.alert_text",
+        "[notice_block] '설문 참여자 중 추첨을 통해 누리페이 포인트 5만원(10명), 3만원(100명), 1만원(300명)을 지급합니다.'"
       ]
     },
     {
@@ -395,18 +394,18 @@
       "urgency": "none",
       "interaction": "tap",
       "contrast": 21.0,
-      "href": "https://naver.me/GEdvIN9z",
+      "href": "https://survey.example.com/s/face-pay",
       "destination": "external",
-      "external_url": "https://naver.me/GEdvIN9z",
+      "external_url": "https://survey.example.com/s/face-pay",
       "evidence": [
-        "<a href=\"https://naver.me/GEdvIN9z\" target=\"_blank\" class=\"btn\">설문 참여하기</a> (section.survey)",
-        "destination=external: naver.me 단축 URL(새 창 설문)은 funnel 요소 4개 어느 evidence에도 이동 대상으로 나오지 않는 다른 사이트"
+        "<a href=\"https://survey.example.com/s/face-pay\" target=\"_blank\" class=\"btn\">설문 참여하기</a> (section.survey)",
+        "destination=external: 단축 URL(새 창 설문)은 funnel 요소 4개 어느 evidence에도 이동 대상으로 나오지 않는 다른 사이트"
       ],
       "font_px": 17,
       "source": "dom"
     },
     {
-      "element_id": "facesign_intro",
+      "element_id": "facepay_intro",
       "order_idx": 14,
       "phase": "landing",
       "kind": "text",
@@ -419,16 +418,16 @@
       "y_top_pct": 0.4909,
       "sticky": false,
       "interactive": false,
-      "text": "Npay 페이스사인 지갑을 꺼내지 않고 결제하세요",
+      "text": "누리페이 얼굴결제 지갑을 꺼내지 않고 결제하세요",
       "text_chars": 27,
       "urgency": "none",
       "source": "dom",
       "evidence": [
-        "section.npay_facesign: div.logo_facesign 'Npay 페이스사인' + strong.title '지갑을 꺼내지 않고 결제하세요'"
+        "section.facepay: div.logo_facepay '누리페이 얼굴결제' + strong.title '지갑을 꺼내지 않고 결제하세요'"
       ]
     },
     {
-      "element_id": "facesign_device_img",
+      "element_id": "facepay_device_img",
       "order_idx": 15,
       "phase": "landing",
       "kind": "decor",
@@ -441,14 +440,14 @@
       "y_top_pct": 0.5121,
       "sticky": false,
       "interactive": false,
-      "alt": "Npay 페이스사인",
+      "alt": "누리페이 얼굴결제",
       "source": "dom",
       "evidence": [
-        "section.npay_facesign div.image_box img_event3_2.svg alt='Npay 페이스사인'"
+        "section.facepay div.image_box img_event3_2.svg alt='누리페이 얼굴결제'"
       ]
     },
     {
-      "element_id": "facesign_merit_list",
+      "element_id": "facepay_merit_list",
       "order_idx": 16,
       "phase": "landing",
       "kind": "text",
@@ -461,12 +460,12 @@
       "y_top_pct": 0.5383,
       "sticky": false,
       "interactive": false,
-      "text": "휴대폰 없이 빠르게 결제 Npay 머니·포인트, 카드 결제 모두 가능 네이버 자체 기술로 국내에서 안전하게 처리",
+      "text": "휴대폰 없이 빠르게 결제 누리페이 머니·포인트, 카드 결제 모두 가능 자체 기술로 국내에서 안전하게 처리",
       "text_chars": 62,
       "urgency": "none",
       "source": "dom",
       "evidence": [
-        "section.npay_facesign ul.merit_list li 3개"
+        "section.facepay ul.merit_list li 3개"
       ]
     },
     {
@@ -484,7 +483,7 @@
       "sticky": false,
       "interactive": true,
       "interaction": "tap",
-      "text": "FAQ 페이스사인 이벤트 이런게 궁금해요 이벤트 참여 조건이 있나요? 어떤 매장에서 받을 수 있나요? 언제 적립되나요? 적립 한도는 얼마인가요?",
+      "text": "FAQ 얼굴결제 이벤트 이런게 궁금해요 이벤트 참여 조건이 있나요? 어떤 매장에서 받을 수 있나요? 언제 적립되나요? 적립 한도는 얼마인가요?",
       "text_chars": 238,
       "urgency": "none",
       "source": "dom",
@@ -535,29 +534,29 @@
       "y_top_pct": 0.0934,
       "sticky": true,
       "interactive": true,
-      "label": "Npay앱에서 혜택받기",
+      "label": "누리페이 앱에서 혜택받기",
       "fg": "#000000",
       "bg": "#00DE5A",
       "urgency": "none",
       "interaction": "tap",
-      "text": "Npay앱이 처음이면 최소 3천원 당첨!",
+      "text": "누리페이 앱이 처음이면 최소 3천원 당첨!",
       "text_chars": 22,
       "benefit": {
         "type": "min",
         "amount_krw": 3000,
         "rate_pct": null,
         "cap_krw": null,
-        "text": "Npay앱이 처음이면 최소 3천원 당첨!"
+        "text": "누리페이 앱이 처음이면 최소 3천원 당첨!"
       },
       "contrast": 11.6,
-      "href": "/npay/npayapp_secret2026/payment",
+      "href": "/nuripay/app_event/payment",
       "destination": "funnel_step_1",
-      "external_url": "http://localhost:8010/npay/npayapp_secret2026/payment",
+      "external_url": "http://localhost:8010/nuripay/app_event/payment",
       "evidence": [
-        "div.floating_area { position: fixed; bottom: 0 } > a.btn > span \"Npay앱에서 혜택받기\"",
-        "JS applyFloatingCta(APP_INSTALL_VARIANT): guest(비로그인 401) 분기에서 href = APP_INSTALL_URL '/npay/npayapp_secret2026/payment'",
-        ".tooltip02 > span.blind \"Npay앱이 처음이면 최소 3천원 당첨!\" (글자는 img_tooltip.png 배경 이미지)",
-        "destination=funnel_step_1: href '/npay/npayapp_secret2026/payment'가 funnel_app_open(step_no 1) evidence에 적힌 이동 대상과 같음"
+        "div.floating_area { position: fixed; bottom: 0 } > a.btn > span \"누리페이 앱에서 혜택받기\"",
+        "JS applyFloatingCta(APP_INSTALL_VARIANT): guest(비로그인 401) 분기에서 href = APP_INSTALL_URL '/nuripay/app_event/payment'",
+        ".tooltip02 > span.blind \"누리페이 앱이 처음이면 최소 3천원 당첨!\" (글자는 img_tooltip.png 배경 이미지)",
+        "destination=funnel_step_1: href '/nuripay/app_event/payment'가 funnel_app_open(step_no 1) evidence에 적힌 이동 대상과 같음"
       ],
       "font_px": 17,
       "source": "dom"
@@ -575,9 +574,9 @@
       "source": "manual_from_page_text",
       "fields": null,
       "evidence": [
-        "[cta_floating] 버튼 문구: 'Npay앱에서 혜택받기'",
-        "[cta_floating] 툴팁: 'Npay앱이 처음이면 최소 3천원 당첨!'",
-        "[cta_floating] href '/npay/npayapp_secret2026/payment' (guest 분기의 APP_INSTALL_URL). 이 주소의 페이지는 sources에 없음",
+        "[cta_floating] 버튼 문구: '누리페이 앱에서 혜택받기'",
+        "[cta_floating] 툴팁: '누리페이 앱이 처음이면 최소 3천원 당첨!'",
+        "[cta_floating] href '/nuripay/app_event/payment' (guest 분기의 APP_INSTALL_URL). 이 주소의 페이지는 sources에 없음",
         "fields=null: 입력 항목이 페이지 문구에 적혀 있지 않음 (0개라는 뜻 아님)"
       ]
     },
@@ -594,8 +593,8 @@
       "source": "manual_from_page_text",
       "fields": null,
       "evidence": [
-        "[faq_block] FAQ '이벤트 참여 조건이 있나요?' 답: '만 17세 이상 Npay 회원이면 누구나 참여할 수 있으며 …'",
-        "[notice_block] 혜택 및 한도: '적립 한도는 네이버 아이디 기준으로 관리되며 …'",
+        "[faq_block] FAQ '이벤트 참여 조건이 있나요?' 답: '만 17세 이상 누리페이 회원이면 누구나 참여할 수 있으며 …'",
+        "[notice_block] 혜택 및 한도: '적립 한도는 회원 아이디 기준으로 관리되며 …'",
         "fields=null: 입력 항목이 페이지 문구에 적혀 있지 않음 (0개라는 뜻 아님)"
       ]
     },
@@ -625,10 +624,10 @@
         }
       ],
       "evidence": [
-        "[howto_step1] '페이스사인 미리 등록하고 / 아래 버튼으로 미리 얼굴 등록 하기'",
-        "[faq_block] FAQ '페이스사인을 아직 등록하지 않았어요' 답: '이벤트 페이지내 ‘얼굴등록 하기' 버튼을 통해서 등록해 주세요.'",
-        "[faq_block] FAQ '페이스사인으로 카드 결제도 가능한가요?' 답: '페이스사인 등록 화면에서 사용하고자 하는 카드가 노출이 안되는 경우 …'",
-        "face required=true: '[howto_step1] 페이스사인 미리 등록하고' — 얼굴 등록이 이 단계 자체. payment_card required=null: FAQ에 카드가 '노출이 안되는 경우' 안내만 있고 필수인지 적힌 문장이 없음 (Npay 머니·포인트로도 결제 가능하다는 문구가 facesign_merit_list에 있음)"
+        "[howto_step1] '얼굴결제 미리 등록하고 / 아래 버튼으로 미리 얼굴 등록 하기'",
+        "[faq_block] FAQ '얼굴결제을 아직 등록하지 않았어요' 답: '이벤트 페이지내 ‘얼굴등록 하기' 버튼을 통해서 등록해 주세요.'",
+        "[faq_block] FAQ '얼굴결제으로 카드 결제도 가능한가요?' 답: '얼굴결제 등록 화면에서 사용하고자 하는 카드가 노출이 안되는 경우 …'",
+        "face required=true: '[howto_step1] 얼굴결제 미리 등록하고' — 얼굴 등록이 이 단계 자체. payment_card required=null: FAQ에 카드가 '노출이 안되는 경우' 안내만 있고 필수인지 적힌 문장이 없음 (누리페이 머니·포인트로도 결제 가능하다는 문구가 facepay_merit_list에 있음)"
       ]
     },
     {
@@ -644,10 +643,10 @@
       "source": "manual_from_page_text",
       "fields": null,
       "evidence": [
-        "[howto_step2] '매장 내 Npay 단말기로 / Npay의 결제 단말기 커넥트로 결제'",
-        "[howto_step3] '페이스사인을 선택해서 결제하면 Npay 포인트로 10%가 적립돼요'",
+        "[howto_step2] '매장 내 누리페이 단말기로 / 누리페이의 결제 단말기 누리단말로 결제'",
+        "[howto_step3] '얼굴결제을 선택해서 결제하면 누리페이 포인트로 10%가 적립돼요'",
         "[notice_block] 적립 대상: '… 10원 이상 결제 시 적립 대상입니다.'",
-        "[notice_block] 이벤트 대상 매장 안내: '매장 방문 전 페이스사인 결제 가능 여부를 매장에 확인해 주세요.'",
+        "[notice_block] 이벤트 대상 매장 안내: '매장 방문 전 얼굴결제 결제 가능 여부를 매장에 확인해 주세요.'",
         "fields=null: 입력 항목이 페이지 문구에 적혀 있지 않음 (0개라는 뜻 아님)"
       ]
     }
@@ -657,14 +656,14 @@
     {
       "index": 0,
       "kind": "folder",
-      "ref": "../이전자료/BIBO_v1/testpage_facesign",
+      "ref": "testpage_face_signup",
       "sha256": "9ac5d39b041fc2ca14a489631b3557319eb31f62a19cd66ed9227266c841ce4e"
     }
   ],
   "warnings": [
-    "mock/global-variable.json이 비어 있음: FAQ·유의사항·브랜드 카드는 원본 마크업 기본값, 얼굴 등록 랜딩 URL(2faceclick.LandingURL)이 없어 cta_face_register의 href가 마크업 기본값 '#/'로 남음",
+    "mock/global-variable.json이 비어 있음: FAQ·유의사항·브랜드 카드는 원본 마크업 기본값, 얼굴 등록 랜딩 URL(LandingURL)이 없어 cta_face_register의 href가 마크업 기본값 '#/'로 남음",
     "hero_accum_rolling은 mock/status.json 샘플 데이터로 도는 롤링. 측정 시점마다 보이는 항목이 다름",
     "funnel 단계(index 1 이상)의 페이지가 sources에 없음. funnel 요소 4개는 landing 문구에서 손으로 뽑음",
-    "header의 로고 링크(Npay, href https://home.pay.naver.com)와 공유 버튼(button.btn_share)은 요소 목록에 넣지 않음 (v0 정답지 범위 유지)"
+    "header의 로고 링크(누리페이, 서비스 홈 주소)와 공유 버튼(button.btn_share)은 요소 목록에 넣지 않음 (v0 정답지 범위 유지)"
   ]
 }
