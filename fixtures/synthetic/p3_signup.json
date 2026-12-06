@@ -1,0 +1,592 @@
+{
+  "_notes": [
+    "사실만 기록. 등급(1~5)·점수·좋고 나쁨 판단 없음. 등급은 config/element_rulebook_v1.csv가 정함.",
+    "작동 시험용 합성 페이지(가상 브랜드)의 정답지. 엔진 규칙·임시값 결정이나 V1 판정 근거로 쓰지 않음 (통합_구현계획.md 0-1 원칙 6).",
+    "측정: testpages/synthetic/ 를 python -m http.server 8031 (127.0.0.1)로 띄우고 Claude 내장 브라우저에서 장마다 염. 뷰포트 CSS 375x812, devicePixelRatio 2, 모바일 UA 에뮬레이션. 글꼴은 측정 PC의 Malgun Gothic(첫 후보)으로 그려짐: 다른 글꼴이면 줄바꿈이 달라져 높이·y가 바뀔 수 있음.",
+    "page_height_px = landing의 document.documentElement.scrollHeight (600px씩 끝까지 스크롤한 뒤 맨 위로 돌아와 측정).",
+    "bbox = [x, y_top, w, h] CSS px, getBoundingClientRect() + scrollY(=0), 반올림. landing은 landing 맨 위 기준, funnel은 그 장의 맨 위 기준. 측정 대상은 HTML id 노드(정답지 element_id = 그 id).",
+    "y_top_pct = bbox[1] / page_height_px, 소수 4자리 반올림. funnel 요소는 장이 달라 null (bbox는 있음).",
+    "sticky = 요소 또는 조상의 getComputedStyle position이 fixed/sticky. sticky 요소 bbox는 scrollY=0일 때 값(화면 위치와 같음). order_idx는 sticky를 landing 맨 뒤에 둠.",
+    "contrast = WCAG 2.x 대비비 (L1 + 0.05) / (L2 + 0.05), L1 >= L2. L = 0.2126 R + 0.7152 G + 0.0722 B, 각 채널 c = sRGB/255, c <= 0.04045 이면 c/12.92, 아니면 ((c + 0.055)/1.055)^2.4. 소수 2자리 반올림.",
+    "fg = 버튼(a·button) 노드의 getComputedStyle color, bg = 그 노드부터 조상으로 올라가며 처음 나오는 불투명 background-color(모두 단색, background-image 없음, opacity 1). font_px = 버튼 노드의 font-size.",
+    "text = 노드 innerText의 연속 공백을 하나로 줄인 것의 앞 80자, text_chars = 그 전체 길이. 여러 노드를 합친 요소는 '손으로 판단한 부분'에 적음. form·auth 요소는 text를 넣지 않음(select option 글이 섞임), 대신 fields.",
+    "fields = form 안 input·select (type=hidden·button 없음). name = name 속성, type = input type 또는 phone(tel)·address(우편번호·주소)·payment_card(카드 번호)·select·checkbox·radio, required = required 속성 유무, sensitive = 전화번호·주소·신분증·금융·생체 정보면 true.",
+    "destination 규칙(facesign 정답지와 같음): href가 sources 안 funnel 장을 가리키면 funnel_step_<그 장 index>, sources 밖 다른 문서·사이트면 external. 누르면 이동 없이 같은 장 안에서 JS onclick으로 처리되고, 바뀐 문구가 참여가 그 자리에서 끝났다고 말하는 버튼(쿠폰 발급 완료, 응모·설문 제출 완료, 링크 복사 완료)은 in_place. 같은 방식이라도 바뀐 문구가 '~ 화면(창)은 이 시험 페이지에 없어요'처럼 실제 다음 화면이 sources에 없다고 말하는 버튼은 가는 곳을 페이지에서 알 수 없어 unknown(문구로 추측하지 않음). external_url = 외부로 가는 버튼의 href 절대 URL, 그 밖은 null.",
+    "progress: 'n / m' 꼴 글자(1 / 4 단계, 미션 1 / 3, 0 / 3명)는 step, 'n%' 글자와 막대는 percent.",
+    "funnel 장의 '다음'·'제출' 버튼은 kind=button(엔진 cta가 아님), 그 장의 주 요소(form·auth·app_install·roulette·quiz·mission) 뒤에 둠.",
+    "요소로 넣지 않은 것: 각 장 맨 위 브랜드 막대(header, .top), 빈 결과 문구 자리(p.toast, p.done: 누르기 전 글 없음), funnel 장 맨 아래 '시험용 합성 페이지' 문구. landing 맨 아래 footer_note는 요소로 넣음.",
+    "landing의 CTA는 화면 고정(position: fixed) 버튼 하나뿐. body padding-bottom 96px 때문에 page_height_px에 고정 영역 높이만큼 빈 자리가 포함됨.",
+    "funnel 4장: 약관 동의 → 휴대폰 본인인증 → 회원 정보 입력 → 가입 완료.",
+    "benefit_signup의 '최소 3,000원'은 문구에 '최소'가 있어 type=min, amount_krw=3000(보장 금액). '가입 경로에 따라 더 받을 수 있어요'의 상한 금액은 문구에 없어 cap_krw=null. facesign의 '최소 3천원 당첨'도 같은 기준으로 min.",
+    "손으로 판단: grade_table은 금액 표지만 '가입 경로별' 조건 표라 benefit을 넣지 않고 kind=text로 둠.",
+    "손으로 판단: s4_done(가입 완료 장)의 '적립금 3,000원이 들어갔어요'를 benefit fixed 3000으로 넣음 (문구에 금액이 있음).",
+    "손으로 판단: birthdate(생년월일)는 스키마 민감 목록(전화번호·주소·신분증·금융·생체)에 없어 sensitive=false."
+  ],
+  "schema_version": "v1",
+  "page_id": "syn_p3_signup",
+  "harness_version": "manual-v1",
+  "captured_at": "2026-11-29",
+  "mock_state": null,
+  "sources": [
+    {
+      "index": 0,
+      "kind": "folder",
+      "ref": "testpages/synthetic/p3_signup/0_landing",
+      "sha256": "74b860f7907367c18b09f8d03c431fc6a55ade82fd9858bfddf0145109484134"
+    },
+    {
+      "index": 1,
+      "kind": "folder",
+      "ref": "testpages/synthetic/p3_signup/1_step",
+      "sha256": "8f6ad9083af2da62eff1cd694017ec8eb0109d0ed30ef12d190ceafbf2ce5b46"
+    },
+    {
+      "index": 2,
+      "kind": "folder",
+      "ref": "testpages/synthetic/p3_signup/2_step",
+      "sha256": "1afb280f8d72f4fa858737bb563c7e7b6b5ee7ef24bbb0cab37fc161f35c7b1b"
+    },
+    {
+      "index": 3,
+      "kind": "folder",
+      "ref": "testpages/synthetic/p3_signup/3_step",
+      "sha256": "5cde57bd58ae25e3cc3864b3cbd955f4562c1e172b0998fc11d4b2bda09107c0"
+    },
+    {
+      "index": 4,
+      "kind": "folder",
+      "ref": "testpages/synthetic/p3_signup/4_step",
+      "sha256": "5750b8258d1a5afc9794ce2d90096e07d8d468e9ca512245a3fe264f68179ac9"
+    }
+  ],
+  "viewport": {
+    "w": 375,
+    "h": 812,
+    "device": "mobile"
+  },
+  "page_height_px": 1439,
+  "modal_checked": true,
+  "warnings": [],
+  "elements": [
+    {
+      "element_id": "hero",
+      "order_idx": 0,
+      "phase": "landing",
+      "kind": "hero",
+      "bbox": [
+        0,
+        56,
+        375,
+        390
+      ],
+      "y_top_pct": 0.0389,
+      "sticky": false,
+      "interactive": false,
+      "text": "신규 회원 전용 지금 가입하면 적립금을 바로 드려요",
+      "text_chars": 28,
+      "benefit": null,
+      "urgency": "none",
+      "source": "dom",
+      "evidence": [
+        "section.hero: span.tag '신규 회원 전용', h1 '지금 가입하면<br>적립금을 바로 드려요', div.box(선물 상자 모양 CSS 블록)"
+      ]
+    },
+    {
+      "element_id": "benefit_signup",
+      "order_idx": 1,
+      "phase": "landing",
+      "kind": "benefit",
+      "bbox": [
+        20,
+        446,
+        335,
+        185
+      ],
+      "y_top_pct": 0.3099,
+      "sticky": false,
+      "interactive": false,
+      "text": "가입 축하 적립금 최소 3,000원 가입 즉시 지급 · 가입 경로에 따라 더 받을 수 있어요",
+      "text_chars": 51,
+      "benefit": {
+        "type": "min",
+        "amount_krw": 3000,
+        "rate_pct": null,
+        "cap_krw": null,
+        "text": "최소 3,000원 / 가입 즉시 지급 · 가입 경로에 따라 더 받을 수 있어요"
+      },
+      "urgency": "none",
+      "source": "dom",
+      "evidence": [
+        "section.benefit#benefit_signup: h2 '가입 축하 적립금', p.big '최소 3,000원', p '가입 즉시 지급 · 가입 경로에 따라 더 받을 수 있어요'"
+      ]
+    },
+    {
+      "element_id": "grade_table",
+      "order_idx": 2,
+      "phase": "landing",
+      "kind": "text",
+      "bbox": [
+        20,
+        647,
+        335,
+        195
+      ],
+      "y_top_pct": 0.4496,
+      "sticky": false,
+      "interactive": false,
+      "text": "가입 경로별 적립금 일반 가입 3,000원 추천인 코드 입력 5,000원 앱에서 가입 7,000원",
+      "text_chars": 54,
+      "urgency": "none",
+      "source": "dom",
+      "evidence": [
+        "section.grade#grade_table: h3 '가입 경로별 적립금' + table 3행 (3,000원 / 5,000원 / 7,000원)"
+      ]
+    },
+    {
+      "element_id": "signup_steps",
+      "order_idx": 3,
+      "phase": "landing",
+      "kind": "guide",
+      "bbox": [
+        0,
+        843,
+        375,
+        189
+      ],
+      "y_top_pct": 0.5858,
+      "sticky": false,
+      "interactive": false,
+      "text": "가입은 4단계예요 약관 동의 휴대폰 본인인증 회원 정보 입력 가입 완료, 적립금 지급",
+      "text_chars": 47,
+      "urgency": "none",
+      "source": "dom",
+      "evidence": [
+        "section.steps#signup_steps: h3 '가입은 4단계예요' + ol li 4개"
+      ]
+    },
+    {
+      "element_id": "notice_block",
+      "order_idx": 4,
+      "phase": "landing",
+      "kind": "notice",
+      "bbox": [
+        0,
+        1063,
+        375,
+        202
+      ],
+      "y_top_pct": 0.7387,
+      "sticky": false,
+      "interactive": false,
+      "text": "유의사항 가입 축하 적립금은 1인 1회만 지급합니다. 적립금은 지급일로부터 30일 동안 쓸 수 있으며 1만 원 이상 구매 시 사용할 수 있습니다",
+      "text_chars": 130,
+      "urgency": "none",
+      "source": "dom",
+      "evidence": [
+        "section.notice#notice_block: h3 '유의사항' + li 4개"
+      ]
+    },
+    {
+      "element_id": "footer_note",
+      "order_idx": 5,
+      "phase": "landing",
+      "kind": "text",
+      "bbox": [
+        0,
+        1265,
+        375,
+        78
+      ],
+      "y_top_pct": 0.8791,
+      "sticky": false,
+      "interactive": false,
+      "text": "BIBO 작동 시험용 합성 페이지 · 온새미몰는 가상 브랜드입니다",
+      "text_chars": 36,
+      "urgency": "none",
+      "source": "dom",
+      "evidence": [
+        "p.foot#footer_note"
+      ]
+    },
+    {
+      "element_id": "cta_floating",
+      "order_idx": 6,
+      "phase": "landing",
+      "kind": "cta",
+      "bbox": [
+        20,
+        732,
+        335,
+        56
+      ],
+      "y_top_pct": 0.5087,
+      "sticky": true,
+      "interactive": true,
+      "label": "회원가입하고 적립금 받기",
+      "fg": "#FFFFFF",
+      "bg": "#B5532A",
+      "contrast": 4.96,
+      "font_px": 18,
+      "interaction": "tap",
+      "href": "../1_step/index.html",
+      "destination": "funnel_step_1",
+      "external_url": null,
+      "urgency": "none",
+      "source": "dom",
+      "evidence": [
+        "div.floating#floating_area { position: fixed; bottom: 0 } [0,720,375,92] > a#cta_floating href=\"../1_step/index.html\"",
+        "destination=funnel_step_1: href가 sources index 1. landing의 CTA는 이 sticky 하나뿐"
+      ]
+    },
+    {
+      "element_id": "s1_terms",
+      "order_idx": 7,
+      "phase": "funnel",
+      "kind": "terms",
+      "bbox": [
+        20,
+        150,
+        335,
+        180
+      ],
+      "y_top_pct": null,
+      "sticky": false,
+      "interactive": false,
+      "step_no": 1,
+      "text": "제1조(목적) 이 약관은 온새미몰(이하 회사)이 제공하는 온라인 쇼핑 서비스의 이용 조건과 절차, 회사와 회원의 권리·의무를 정합니다. 제2조(",
+      "text_chars": 366,
+      "urgency": "none",
+      "source": "dom",
+      "evidence": [
+        "1_step div.terms#terms_text { height:180px; overflow-y:scroll } 약관 제1조~제5조. text_chars=366은 textContent 기준(스크롤 상자 안 글 전체)"
+      ]
+    },
+    {
+      "element_id": "s1_terms_form",
+      "order_idx": 8,
+      "phase": "funnel",
+      "kind": "form",
+      "bbox": [
+        0,
+        330,
+        375,
+        228
+      ],
+      "y_top_pct": null,
+      "sticky": false,
+      "interactive": true,
+      "step_no": 1,
+      "interaction": "tap",
+      "progress": "step",
+      "fields": [
+        {
+          "name": "agree_all",
+          "type": "checkbox",
+          "required": false,
+          "sensitive": false
+        },
+        {
+          "name": "agree_service",
+          "type": "checkbox",
+          "required": true,
+          "sensitive": false
+        },
+        {
+          "name": "agree_privacy",
+          "type": "checkbox",
+          "required": true,
+          "sensitive": false
+        },
+        {
+          "name": "agree_age",
+          "type": "checkbox",
+          "required": true,
+          "sensitive": false
+        },
+        {
+          "name": "agree_marketing",
+          "type": "checkbox",
+          "required": false,
+          "sensitive": false
+        }
+      ],
+      "urgency": "none",
+      "source": "dom",
+      "evidence": [
+        "1_step form#terms_form: checkbox 5개 '전체 동의'(id agree_all, required 없음), '[필수] 이용약관 동의', '[필수] 개인정보 수집·이용 동의', '[필수] 만 14세 이상입니다'(required), '[선택] 마케팅 정보 수신 동의'(required 없음)",
+        "progress=step: p.prog#progress '1 / 4 단계' [0,56,375,37]"
+      ]
+    },
+    {
+      "element_id": "s1_btn_next",
+      "order_idx": 9,
+      "phase": "funnel",
+      "kind": "button",
+      "bbox": [
+        20,
+        586,
+        335,
+        52
+      ],
+      "y_top_pct": null,
+      "sticky": false,
+      "interactive": true,
+      "step_no": 1,
+      "label": "동의하고 다음",
+      "fg": "#FFFFFF",
+      "bg": "#B5532A",
+      "contrast": 4.96,
+      "font_px": 17,
+      "interaction": "tap",
+      "href": "../2_step/index.html",
+      "destination": "funnel_step_2",
+      "external_url": null,
+      "urgency": "none",
+      "source": "dom",
+      "evidence": [
+        "1_step a#btn_next href=\"../2_step/index.html\""
+      ]
+    },
+    {
+      "element_id": "s2_auth_form",
+      "order_idx": 10,
+      "phase": "funnel",
+      "kind": "auth",
+      "bbox": [
+        0,
+        159,
+        375,
+        473
+      ],
+      "y_top_pct": null,
+      "sticky": false,
+      "interactive": true,
+      "step_no": 2,
+      "interaction": "tap",
+      "progress": "step",
+      "fields": [
+        {
+          "name": "name",
+          "type": "text",
+          "required": true,
+          "sensitive": false
+        },
+        {
+          "name": "birthdate",
+          "type": "text",
+          "required": true,
+          "sensitive": false
+        },
+        {
+          "name": "carrier",
+          "type": "select",
+          "required": true,
+          "sensitive": false
+        },
+        {
+          "name": "phone",
+          "type": "phone",
+          "required": true,
+          "sensitive": true
+        },
+        {
+          "name": "auth_code",
+          "type": "text",
+          "required": true,
+          "sensitive": false
+        }
+      ],
+      "urgency": "none",
+      "source": "dom",
+      "evidence": [
+        "2_step form#auth_form: input name=name, input name=birthdate('생년월일 8자리'), select name=carrier(통신사), input type=tel name=phone + button '인증번호 받기', input name=auth_code('인증번호 6자리'), 모두 required",
+        "progress=step: p.prog '2 / 4 단계'"
+      ]
+    },
+    {
+      "element_id": "s2_btn_next",
+      "order_idx": 11,
+      "phase": "funnel",
+      "kind": "button",
+      "bbox": [
+        20,
+        660,
+        335,
+        52
+      ],
+      "y_top_pct": null,
+      "sticky": false,
+      "interactive": true,
+      "step_no": 2,
+      "label": "인증하고 다음",
+      "fg": "#FFFFFF",
+      "bg": "#B5532A",
+      "contrast": 4.96,
+      "font_px": 17,
+      "interaction": "tap",
+      "href": "../3_step/index.html",
+      "destination": "funnel_step_3",
+      "external_url": null,
+      "urgency": "none",
+      "source": "dom",
+      "evidence": [
+        "2_step a#btn_next href=\"../3_step/index.html\""
+      ]
+    },
+    {
+      "element_id": "s3_info_form",
+      "order_idx": 12,
+      "phase": "funnel",
+      "kind": "form",
+      "bbox": [
+        0,
+        134,
+        375,
+        566
+      ],
+      "y_top_pct": null,
+      "sticky": false,
+      "interactive": true,
+      "step_no": 3,
+      "interaction": "tap",
+      "progress": "step",
+      "fields": [
+        {
+          "name": "user_id",
+          "type": "text",
+          "required": true,
+          "sensitive": false
+        },
+        {
+          "name": "password",
+          "type": "password",
+          "required": true,
+          "sensitive": false
+        },
+        {
+          "name": "password_confirm",
+          "type": "password",
+          "required": true,
+          "sensitive": false
+        },
+        {
+          "name": "email",
+          "type": "email",
+          "required": true,
+          "sensitive": false
+        },
+        {
+          "name": "address",
+          "type": "address",
+          "required": false,
+          "sensitive": true
+        },
+        {
+          "name": "referral_code",
+          "type": "text",
+          "required": false,
+          "sensitive": false
+        }
+      ],
+      "urgency": "none",
+      "source": "dom",
+      "evidence": [
+        "3_step form#info_form: user_id·password·password_confirm·email(required, '*'), address '기본 배송지 (선택)'·referral_code '추천인 코드 (선택)'(required 없음)",
+        "progress=step: p.prog '3 / 4 단계'"
+      ]
+    },
+    {
+      "element_id": "s3_btn_next",
+      "order_idx": 13,
+      "phase": "funnel",
+      "kind": "button",
+      "bbox": [
+        20,
+        728,
+        335,
+        52
+      ],
+      "y_top_pct": null,
+      "sticky": false,
+      "interactive": true,
+      "step_no": 3,
+      "label": "가입하기",
+      "fg": "#FFFFFF",
+      "bg": "#B5532A",
+      "contrast": 4.96,
+      "font_px": 17,
+      "interaction": "tap",
+      "href": "../4_step/index.html",
+      "destination": "funnel_step_4",
+      "external_url": null,
+      "urgency": "none",
+      "source": "dom",
+      "evidence": [
+        "3_step a#btn_next href=\"../4_step/index.html\""
+      ]
+    },
+    {
+      "element_id": "s4_done",
+      "order_idx": 14,
+      "phase": "funnel",
+      "kind": "info",
+      "bbox": [
+        20,
+        117,
+        335,
+        261
+      ],
+      "y_top_pct": null,
+      "sticky": false,
+      "interactive": false,
+      "step_no": 4,
+      "text": "가입을 축하해요 가입 축하 적립금 3,000원이 들어갔어요. 마이페이지 > 적립금에서 확인할 수 있어요.",
+      "text_chars": 58,
+      "progress": "step",
+      "benefit": {
+        "type": "fixed",
+        "amount_krw": 3000,
+        "rate_pct": null,
+        "cap_krw": null,
+        "text": "가입 축하 적립금 3,000원이 들어갔어요."
+      },
+      "urgency": "none",
+      "source": "dom",
+      "evidence": [
+        "4_step div.done#done_info: h1 '가입을 축하해요' + p '가입 축하 적립금 3,000원이 들어갔어요. …'",
+        "progress=step: p.prog '4 / 4 단계'"
+      ]
+    },
+    {
+      "element_id": "s4_btn_shop",
+      "order_idx": 15,
+      "phase": "funnel",
+      "kind": "button",
+      "bbox": [
+        20,
+        406,
+        335,
+        52
+      ],
+      "y_top_pct": null,
+      "sticky": false,
+      "interactive": true,
+      "step_no": 4,
+      "label": "쇼핑하러 가기",
+      "fg": "#FFFFFF",
+      "bg": "#2A2420",
+      "contrast": 15.31,
+      "font_px": 17,
+      "interaction": "tap",
+      "href": "https://example.com/onsaemi/shop",
+      "destination": "external",
+      "external_url": "https://example.com/onsaemi/shop",
+      "urgency": "none",
+      "source": "dom",
+      "evidence": [
+        "4_step a#btn_shop href=\"https://example.com/onsaemi/shop\"",
+        "destination=external: sources 밖"
+      ]
+    }
+  ]
+}

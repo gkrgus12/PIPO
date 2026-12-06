@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>이음캐시 로그인</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif;color:#2B2140;background:#FFFFFF;line-height:1.5}
+.top{height:52px;display:flex;align-items:center;padding:0 20px;font-size:16px;font-weight:700;border-bottom:1px solid #ECE6F5}
+.title{padding:24px 20px 0}
+.title h1{font-size:22px}
+.title p{font-size:14px;color:#5A4E70;margin-top:4px}
+form{padding:8px 20px 0}
+label{display:block;font-size:14px;font-weight:700;margin-top:18px}
+label .req{color:#D93B3B}
+input{display:block;width:100%;height:48px;margin-top:6px;border:1px solid #DCD2EE;border-radius:8px;padding:0 12px;font-size:16px;font-family:inherit}
+.row{display:flex;gap:8px}
+.row input{flex:1}
+.row button{width:104px;height:48px;margin-top:6px;border:0;border-radius:8px;background:#F3ECFF;color:#7A3FE0;font-size:14px;font-family:inherit}
+.next{display:block;margin:28px 20px 0;width:335px;height:52px;line-height:52px;border-radius:26px;background:#7A3FE0;color:#FFFFFF;font-size:17px;font-weight:700;text-align:center;text-decoration:none}
+.foot{padding:28px 20px;font-size:12px;color:#8E86A0;text-align:center}
+</style>
+</head>
+<body>
+<div class="top">이음캐시</div>
+<div class="title"><h1>휴대폰 번호로 로그인</h1><p>초대 링크를 만들려면 로그인이 필요해요</p></div>
+<form id="login_form" onsubmit="return false">
+  <label for="l_phone">휴대폰 번호 <span class="req">*</span></label>
+  <div class="row"><input type="tel" id="l_phone" name="phone" required><button type="button">인증번호 받기</button></div>
+  <label for="l_code">인증번호 6자리 <span class="req">*</span></label>
+  <input type="text" id="l_code" name="auth_code" inputmode="numeric" required>
+</form>
+<a class="next" id="btn_next" href="../2_step/index.html">로그인</a>
+<p class="foot">BIBO 작동 시험용 합성 페이지 · 가상 브랜드</p>
+</body>
+</html>

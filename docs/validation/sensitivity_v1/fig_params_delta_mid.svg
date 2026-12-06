@@ -1,0 +1,179 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="1002" viewBox="0 0 880 1002" font-family="Arial, Helvetica, sans-serif" font-size="12">
+<rect width="880" height="1002" fill="#ffffff"/>
+<text x="16" y="22" font-size="15" font-weight="bold">E1 conversion change by parameter - page: mid</text>
+<text x="16" y="42" fill="#555">submit conversion change in %p vs base run (sorted by larger |change|). blue = x0.8, orange = x1.2. class: D = dominant, S = sensitive, I = insensitive</text>
+<line x1="490" y1="54" x2="490" y2="968" stroke="#333"/>
+<line x1="190.0" y1="54" x2="190.0" y2="968" stroke="#ddd"/>
+<text x="190.0" y="986" text-anchor="middle" fill="#555">-4.7</text>
+<line x1="340.0" y1="54" x2="340.0" y2="968" stroke="#ddd"/>
+<text x="340.0" y="986" text-anchor="middle" fill="#555">-2.4</text>
+<line x1="640.0" y1="54" x2="640.0" y2="968" stroke="#ddd"/>
+<text x="640.0" y="986" text-anchor="middle" fill="#555">+2.4</text>
+<line x1="790.0" y1="54" x2="790.0" y2="968" stroke="#ddd"/>
+<text x="790.0" y="986" text-anchor="middle" fill="#555">+4.7</text>
+<text x="490" y="986" text-anchor="middle" fill="#555">0</text>
+<text x="182" y="74" text-anchor="end">t4_fatigue_offset [D]</text>
+<rect x="490.0" y="62" width="300.0" height="8" fill="#4c78a8"/>
+<rect x="339.4" y="71" width="150.6" height="8" fill="#f58518"/>
+<text x="798" y="74" fill="#333">+4.70</text>
+<text x="182" y="96" text-anchor="end">p0 [D]</text>
+<rect x="343.8" y="84" width="146.2" height="8" fill="#4c78a8"/>
+<rect x="490.0" y="93" width="181.3" height="8" fill="#f58518"/>
+<text x="798" y="96" fill="#333">+2.84</text>
+<text x="182" y="118" text-anchor="end">t4_allowed_steps [D]</text>
+<rect x="343.8" y="106" width="146.2" height="8" fill="#4c78a8"/>
+<rect x="490.0" y="115" width="181.3" height="8" fill="#f58518"/>
+<text x="798" y="118" fill="#333">+2.84</text>
+<text x="182" y="140" text-anchor="end">m0_by_interest [D]</text>
+<rect x="389.1" y="128" width="100.9" height="8" fill="#4c78a8"/>
+<rect x="490.0" y="137" width="165.3" height="8" fill="#f58518"/>
+<text x="798" y="140" fill="#333">+2.59</text>
+<text x="182" y="162" text-anchor="end">t5_click_threshold [D]</text>
+<rect x="490.0" y="150" width="96.4" height="8" fill="#4c78a8"/>
+<rect x="421.7" y="159" width="68.3" height="8" fill="#f58518"/>
+<text x="798" y="162" fill="#333">+1.51</text>
+<text x="182" y="184" text-anchor="end">k13 [D]</text>
+<rect x="490.0" y="172" width="69.6" height="8" fill="#4c78a8"/>
+<rect x="420.4" y="181" width="69.6" height="8" fill="#f58518"/>
+<text x="798" y="184" fill="#333">+1.09</text>
+<text x="182" y="206" text-anchor="end">k14 [D]</text>
+<rect x="490.0" y="194" width="37.0" height="8" fill="#4c78a8"/>
+<rect x="457.4" y="203" width="32.6" height="8" fill="#f58518"/>
+<text x="798" y="206" fill="#333">+0.58</text>
+<text x="182" y="228" text-anchor="end">k18 [D]</text>
+<rect x="490.0" y="216" width="37.0" height="8" fill="#4c78a8"/>
+<rect x="457.4" y="225" width="32.6" height="8" fill="#f58518"/>
+<text x="798" y="228" fill="#333">+0.58</text>
+<text x="182" y="250" text-anchor="end">k22 [D]</text>
+<rect x="460.0" y="238" width="30.0" height="8" fill="#4c78a8"/>
+<rect x="490.0" y="247" width="31.9" height="8" fill="#f58518"/>
+<text x="798" y="250" fill="#333">+0.50</text>
+<text x="182" y="272" text-anchor="end">k15 [D]</text>
+<rect x="490.0" y="260" width="28.7" height="8" fill="#4c78a8"/>
+<rect x="465.7" y="269" width="24.3" height="8" fill="#f58518"/>
+<text x="798" y="272" fill="#333">+0.45</text>
+<text x="182" y="294" text-anchor="end">k09 [S]</text>
+<rect x="490.0" y="282" width="23.6" height="8" fill="#4c78a8"/>
+<rect x="464.5" y="291" width="25.5" height="8" fill="#f58518"/>
+<text x="798" y="294" fill="#333">-0.40</text>
+<text x="182" y="316" text-anchor="end">k23 [S]</text>
+<rect x="490.0" y="304" width="18.5" height="8" fill="#4c78a8"/>
+<rect x="468.3" y="313" width="21.7" height="8" fill="#f58518"/>
+<text x="798" y="316" fill="#333">-0.34</text>
+<text x="182" y="338" text-anchor="end">benefit_base_gain [D]</text>
+<rect x="469.6" y="326" width="20.4" height="8" fill="#4c78a8"/>
+<rect x="490.0" y="335" width="21.1" height="8" fill="#f58518"/>
+<text x="798" y="338" fill="#333">+0.33</text>
+<text x="182" y="360" text-anchor="end">k20 [D]</text>
+<rect x="490.0" y="348" width="19.1" height="8" fill="#4c78a8"/>
+<rect x="473.4" y="357" width="16.6" height="8" fill="#f58518"/>
+<text x="798" y="360" fill="#333">+0.30</text>
+<text x="182" y="382" text-anchor="end">k17 [S]</text>
+<rect x="490.0" y="370" width="13.4" height="8" fill="#4c78a8"/>
+<rect x="473.4" y="379" width="16.6" height="8" fill="#f58518"/>
+<text x="798" y="382" fill="#333">-0.26</text>
+<text x="182" y="404" text-anchor="end">t3_unfamiliar_penalty [S]</text>
+<rect x="490.0" y="392" width="13.4" height="8" fill="#4c78a8"/>
+<rect x="473.4" y="401" width="16.6" height="8" fill="#f58518"/>
+<text x="798" y="404" fill="#333">-0.26</text>
+<text x="182" y="426" text-anchor="end">click_tau [S]</text>
+<rect x="474.0" y="414" width="16.0" height="8" fill="#4c78a8"/>
+<rect x="490.0" y="423" width="13.4" height="8" fill="#f58518"/>
+<text x="798" y="426" fill="#333">-0.25</text>
+<text x="182" y="448" text-anchor="end">k16 [I]</text>
+<rect x="490.0" y="436" width="10.9" height="8" fill="#4c78a8"/>
+<rect x="478.5" y="445" width="11.5" height="8" fill="#f58518"/>
+<text x="798" y="448" fill="#333">-0.18</text>
+<text x="182" y="470" text-anchor="end">k19 [I]</text>
+<rect x="490.0" y="458" width="11.5" height="8" fill="#4c78a8"/>
+<rect x="481.7" y="467" width="8.3" height="8" fill="#f58518"/>
+<text x="798" y="470" fill="#333">+0.18</text>
+<text x="182" y="492" text-anchor="end">k21 [S]</text>
+<rect x="490.0" y="480" width="9.6" height="8" fill="#4c78a8"/>
+<rect x="478.5" y="489" width="11.5" height="8" fill="#f58518"/>
+<text x="798" y="492" fill="#333">-0.18</text>
+<text x="182" y="514" text-anchor="end">t7_field_penalty [I]</text>
+<rect x="490.0" y="502" width="10.9" height="8" fill="#4c78a8"/>
+<rect x="478.5" y="511" width="11.5" height="8" fill="#f58518"/>
+<text x="798" y="514" fill="#333">-0.18</text>
+<text x="182" y="536" text-anchor="end">t2_read_prob [I]</text>
+<rect x="479.8" y="524" width="10.2" height="8" fill="#4c78a8"/>
+<rect x="490.0" y="533" width="0.6" height="8" fill="#f58518"/>
+<text x="798" y="536" fill="#333">-0.16</text>
+<text x="182" y="558" text-anchor="end">k05 [I]</text>
+<rect x="490.0" y="546" width="4.5" height="8" fill="#4c78a8"/>
+<rect x="481.1" y="555" width="8.9" height="8" fill="#f58518"/>
+<text x="798" y="558" fill="#333">-0.14</text>
+<text x="182" y="580" text-anchor="end">k07 [I]</text>
+<rect x="490.0" y="568" width="5.1" height="8" fill="#4c78a8"/>
+<rect x="481.7" y="577" width="8.3" height="8" fill="#f58518"/>
+<text x="798" y="580" fill="#333">-0.13</text>
+<text x="182" y="602" text-anchor="end">k12 [I]</text>
+<rect x="482.3" y="590" width="7.7" height="8" fill="#4c78a8"/>
+<rect x="490.0" y="599" width="5.1" height="8" fill="#f58518"/>
+<text x="798" y="602" fill="#333">-0.12</text>
+<text x="182" y="624" text-anchor="end">k24 [I]</text>
+<rect x="490.0" y="612" width="4.5" height="8" fill="#4c78a8"/>
+<rect x="483.0" y="621" width="7.0" height="8" fill="#f58518"/>
+<text x="798" y="624" fill="#333">-0.11</text>
+<text x="182" y="646" text-anchor="end">t6_benefit_mult [D]</text>
+<rect x="488.7" y="634" width="1.3" height="8" fill="#4c78a8"/>
+<rect x="483.0" y="643" width="7.0" height="8" fill="#f58518"/>
+<text x="798" y="646" fill="#333">-0.11</text>
+<text x="182" y="668" text-anchor="end">op_difficulty_mult [S]</text>
+<rect x="490.0" y="656" width="5.7" height="8" fill="#4c78a8"/>
+<rect x="483.6" y="665" width="6.4" height="8" fill="#f58518"/>
+<text x="798" y="668" fill="#333">-0.10</text>
+<text x="182" y="690" text-anchor="end">t1_fail_prob [S]</text>
+<rect x="490.0" y="678" width="5.7" height="8" fill="#4c78a8"/>
+<rect x="483.6" y="687" width="6.4" height="8" fill="#f58518"/>
+<text x="798" y="690" fill="#333">-0.10</text>
+<text x="182" y="712" text-anchor="end">t3_retry_prob [S]</text>
+<rect x="483.6" y="700" width="6.4" height="8" fill="#4c78a8"/>
+<rect x="490.0" y="709" width="3.8" height="8" fill="#f58518"/>
+<text x="798" y="712" fill="#333">-0.10</text>
+<text x="182" y="734" text-anchor="end">k_urg [I]</text>
+<rect x="484.9" y="722" width="5.1" height="8" fill="#4c78a8"/>
+<rect x="490.0" y="731" width="3.2" height="8" fill="#f58518"/>
+<text x="798" y="734" fill="#333">-0.08</text>
+<text x="182" y="756" text-anchor="end">urgency_drop [I]</text>
+<rect x="484.9" y="744" width="5.1" height="8" fill="#4c78a8"/>
+<rect x="490.0" y="753" width="3.2" height="8" fill="#f58518"/>
+<text x="798" y="756" fill="#333">-0.08</text>
+<text x="182" y="778" text-anchor="end">r2_half_width [I]</text>
+<rect x="490.0" y="766" width="4.5" height="8" fill="#4c78a8"/>
+<rect x="486.2" y="775" width="3.8" height="8" fill="#f58518"/>
+<text x="798" y="778" fill="#333">+0.07</text>
+<text x="182" y="800" text-anchor="end">w23 [I]</text>
+<rect x="485.5" y="788" width="4.5" height="8" fill="#4c78a8"/>
+<rect x="490.0" y="797" width="3.2" height="8" fill="#f58518"/>
+<text x="798" y="800" fill="#333">-0.07</text>
+<text x="182" y="822" text-anchor="end">a07 [I]</text>
+<rect x="486.8" y="810" width="3.2" height="8" fill="#4c78a8"/>
+<rect x="490.0" y="819" width="1.9" height="8" fill="#f58518"/>
+<text x="798" y="822" fill="#333">-0.05</text>
+<text x="182" y="844" text-anchor="end">b24 [I]</text>
+<rect x="490.0" y="832" width="3.2" height="8" fill="#4c78a8"/>
+<rect x="486.8" y="841" width="3.2" height="8" fill="#f58518"/>
+<text x="798" y="844" fill="#333">+0.05</text>
+<text x="182" y="866" text-anchor="end">delta_rejudge [I]</text>
+<rect x="490.0" y="854" width="0.0" height="8" fill="#4c78a8"/>
+<rect x="490.0" y="863" width="0.0" height="8" fill="#f58518"/>
+<text x="798" y="866" fill="#333">+0.00</text>
+<text x="182" y="888" text-anchor="end">m0_unscored [I]</text>
+<rect x="490.0" y="876" width="0.0" height="8" fill="#4c78a8"/>
+<rect x="490.0" y="885" width="0.0" height="8" fill="#f58518"/>
+<text x="798" y="888" fill="#333">+0.00</text>
+<text x="182" y="910" text-anchor="end">m_cap [I]</text>
+<rect x="490.0" y="898" width="0.0" height="8" fill="#4c78a8"/>
+<rect x="490.0" y="907" width="0.0" height="8" fill="#f58518"/>
+<text x="798" y="910" fill="#333">+0.00</text>
+<text x="182" y="932" text-anchor="end">op_fail_patience_cost [D]</text>
+<rect x="490.0" y="920" width="0.0" height="8" fill="#4c78a8"/>
+<rect x="490.0" y="929" width="0.0" height="8" fill="#f58518"/>
+<text x="798" y="932" fill="#333">+0.00</text>
+<text x="182" y="954" text-anchor="end">t2_reach_depth_screens [I]</text>
+<rect x="490.0" y="942" width="0.0" height="8" fill="#4c78a8"/>
+<rect x="490.0" y="951" width="0.0" height="8" fill="#f58518"/>
+<text x="798" y="954" fill="#333">+0.00</text>
+</svg>

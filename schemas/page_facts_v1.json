@@ -1,0 +1,997 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "bibo/page_facts_v1.json",
+  "title": "PIPO 요소 사실 v1 (하네스 출력)",
+  "description": "하네스(페이지 구조화)가 내는 요소의 사실. 점수·등급·판단은 넣지 않음 (등급은 슬롯 규칙표 CSV). 모르는 값은 null. 새 필드가 필요하면 x_ 접두어로 넣고 통합 담당과 합의 후 정식 필드로 올림. 스크린샷 없음: 위치는 px로만.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "page_id",
+    "viewport",
+    "page_height_px",
+    "elements"
+  ],
+  "additionalProperties": false,
+  "patternProperties": {
+    "^x_": {}
+  },
+  "properties": {
+    "schema_version": {
+      "const": "v1"
+    },
+    "page_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "요소 사실의 페이지 이름. 같은 입력이면 같은 값 (예: 입력 sha256 앞 12자리 + 뷰포트, 사람이 붙인 이름도 됨). DB의 page_id는 이것과 다름: 파이프라인이 <이 값>@<viewport·page_height_px·elements 정렬 JSON sha256 앞 12자리>로 만들어, 이름이 같아도 내용이 다르면 다른 페이지로 저장함"
+    },
+    "harness_version": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "captured_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "ISO 8601 날짜·시각"
+    },
+    "mock_state": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "로그인 상태 등 페이지를 연 조건 (예: guest)"
+    },
+    "_notes": {
+      "description": "사람이 쓴 메모. 기계는 읽지 않음"
+    },
+    "sources": {
+      "type": "array",
+      "description": "입력 페이지 묶음. index 0 = landing, 1부터 = funnel 단계 순서",
+      "items": {
+        "type": "object",
+        "required": [
+          "index",
+          "kind",
+          "ref"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "index": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "kind": {
+            "enum": [
+              "folder",
+              "zip",
+              "url",
+              "html"
+            ]
+          },
+          "ref": {
+            "type": "string",
+            "description": "폴더·zip 경로(PIPO 기준 상대경로 또는 파일 이름) 또는 URL"
+          },
+          "sha256": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "폴더·zip은 내용 해시, URL은 null"
+          }
+        }
+      }
+    },
+    "viewport": {
+      "type": "object",
+      "required": [
+        "w",
+        "h"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "w": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "h": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "device": {
+          "enum": [
+            "mobile",
+            "desktop"
+          ]
+        }
+      }
+    },
+    "page_height_px": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "description": "landing 페이지 전체 높이 (끝까지 스크롤해 지연 로딩이 끝난 뒤)"
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "외부 리소스 실패, 빈 화면 등"
+    },
+    "quality": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "description": "페이지 결함 사실 (디자인_판단기준.md 2장 C, 2026-12-01). landing과 funnel 장을 합친 개수. 좋고 나쁨 판단은 규칙표 defects 등급. 검사를 안 했으면 null 또는 없음",
+      "properties": {
+        "checked": {
+          "type": "boolean",
+          "description": "결함 검사를 했으면 true (결함 0개여도)"
+        },
+        "broken_images": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "불러오지 못한 이미지 수 (img.complete이고 naturalWidth = 0)"
+        },
+        "upscaled_images": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "표시 폭 > 원본 폭 × 1.5인 이미지 수"
+        },
+        "h_overflow": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "뷰포트 폭(기준 PC 1440px)에서 가로 스크롤이 생김 (scrollWidth > 뷰포트 폭)"
+        },
+        "text_clipped": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "overflow hidden인데 글이 상자보다 넓은 요소 수"
+        },
+        "overlap_pairs": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "글이 있는 말단 요소끼리 bbox가 1px 넘게 겹치는 쌍 수"
+        },
+        "placeholder_text": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "lorem ipsum 등 채우지 않은 글 개수"
+        }
+      }
+    },
+    "elements": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/element"
+      }
+    },
+    "capture_status": {
+      "enum": [
+        "complete",
+        "partial",
+        "failed",
+        null
+      ],
+      "description": "24슬롯 규칙표용 (슬롯_필드_대조.md): 참여 경로를 다 모았는지. partial이면 경로 슬롯(S13) 등급 없음. 없으면 complete로 봄"
+    },
+    "min_spend_krw": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "description": "24슬롯 규칙표용 (슬롯_필드_대조.md) S09: 목표 달성에 꼭 필요한 최소 지출(구매·결제·유료 가입). 확인된 0은 0, 모르면 null"
+    },
+    "auth": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "description": "24슬롯 규칙표용 (슬롯_필드_대조.md) S15: 필수 로그인·인증",
+      "properties": {
+        "type": {
+          "enum": [
+            "none",
+            "session",
+            "login",
+            "simple_cert",
+            "signup",
+            "identity",
+            null
+          ],
+          "description": "필수 로그인·인증 중 가장 무거운 것: none 불필요, session 기존 계정 선택·세션 확인, login 일반 로그인, simple_cert 간편인증, signup 신규 가입, identity 별도 본인확인"
+        },
+        "count": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "독립 인증 절차 수"
+        }
+      }
+    },
+    "tasks": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "description": "24슬롯 규칙표용 (슬롯_필드_대조.md) S18: 필수 작업 수 (선택적 탐색·일반 입력·로그인은 빼고)",
+      "properties": {
+        "simple": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "단순 참여 클릭·객관식 응답·룰렛 1회 수"
+        },
+        "short_text": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "짧은 주관식·개별 공유 1회 수"
+        },
+        "long_text": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "긴 주관식·파일 업로드·콘텐츠 제작 수"
+        }
+      }
+    },
+    "conditions": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "description": "24슬롯 규칙표용 (슬롯_필드_대조.md) S19: 목표와 관련된 독립 조건 (같은 조건 반복은 한 번)",
+      "items": {
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "eligibility·min_purchase·payout_limit·refund·no_stacking 등"
+          },
+          "text": {
+            "type": "string",
+            "description": "조건 원문"
+          }
+        }
+      }
+    },
+    "invite": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "description": "24슬롯 규칙표용 (슬롯_필드_대조.md) S23: 타인 참여 의존",
+      "properties": {
+        "share_required": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "본인의 공유·게시가 필수"
+        },
+        "invite_count": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "행동을 끝내야 하는 타인 수 (0 = 필요 없음)"
+        },
+        "invitee_action": {
+          "enum": [
+            "click",
+            "signup",
+            "purchase",
+            null
+          ],
+          "description": "타인에게 요구되는 행동"
+        }
+      }
+    },
+    "modal_checked": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "description": "24슬롯 규칙표용 (슬롯_필드_대조.md) S20: 처음 화면의 팝업 유무를 확인했는가. true면 kind=modal 요소가 없을 때 '팝업 없음'(1단계). null·없음이면 못 잰 것 (엔진_패치노트 D18)"
+    },
+    "required_hscroll_px": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "description": "24슬롯 규칙표용 (슬롯_필드_대조.md) S21: 핵심 정보·필수 CTA까지 꼭 필요한 가로 이동 거리 (선택적 캐러셀 제외)"
+    },
+    "image_stats": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "description": "장별 내용 영역의 이미지 수 (dom-capture-v7부터, 없어도 됨). 하네스는 이미지 안의 글을 읽지 않는다. 이미지에 글이 있는지는 판단하지 않고 수와 넓이만 적는다. 등급에 쓰지 않음",
+      "properties": {
+        "min_px": {
+          "type": "number",
+          "description": "세는 기준: 그려진 가로·세로가 모두 이 값 이상 (설계 가정)"
+        },
+        "pages": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "page_index",
+              "count"
+            ],
+            "properties": {
+              "page_index": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "img 요소 수. 작은 것, 공통 영역(머리말·메뉴·꼬리말)·고정 위젯 안의 것, 숨긴 것은 뺌"
+              },
+              "with_alt": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "그중 alt 글이 있는 수"
+              },
+              "area_ratio": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1,
+                "description": "센 이미지의 넓이 합 ÷ 장 전체 넓이"
+              },
+              "background_count": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "CSS 배경 이미지(url)가 있는 요소 수 (같은 크기 기준). count에 넣지 않음"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "nullable_number": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "bbox": {
+      "description": "[x, y, w, h] px. y는 landing은 페이지 맨 위 기준, funnel은 그 장의 맨 위 기준. 측정 못 하면 null",
+      "oneOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 4,
+          "maxItems": 4
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "color": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^#[0-9A-Fa-f]{6}$"
+    },
+    "benefit": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "enum": [
+            "fixed",
+            "min",
+            "max",
+            "lottery",
+            "rate",
+            "other",
+            null
+          ],
+          "description": "fixed 확정 금액, min '최소 ~'(amount_krw = 보장 금액), max '최대 ~', lottery 추첨, rate 할인·적립률만"
+        },
+        "amount_krw": {
+          "$ref": "#/$defs/nullable_number"
+        },
+        "rate_pct": {
+          "$ref": "#/$defs/nullable_number"
+        },
+        "cap_krw": {
+          "$ref": "#/$defs/nullable_number",
+          "description": "상한 (예: 최대 5만 원)"
+        },
+        "text": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "근거 원문"
+        },
+        "odds_disclosed": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "24슬롯 규칙표용 (슬롯_필드_대조.md) S07: 추첨일 때 당첨 확률·인원 공개 여부"
+        },
+        "paid_after_hours": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "24슬롯 규칙표용 (슬롯_필드_대조.md) S24: 참여 완료 후 지급까지 시간(시간). 즉시 = 0. 추첨 발표일이 아닌 실제 지급일"
+        }
+      }
+    },
+    "field": {
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "type": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "input type 또는 phone, address, id_card, payment_card, face 등"
+        },
+        "required": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "필수 표시를 못 읽으면 null"
+        },
+        "sensitive": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "사실 기준: 전화번호·주소·신분증·금융·생체 정보면 true (목록은 규칙표와 맞춤)"
+        },
+        "group": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "24슬롯 규칙표용 (슬롯_필드_대조.md) S14: 한 항목이 여러 칸으로 나뉘면 같은 이름 (전화번호 3칸 → phone)"
+        },
+        "control": {
+          "enum": [
+            "text",
+            "select",
+            "checkbox",
+            "choice",
+            "other",
+            null
+          ],
+          "description": "입력 칸의 종류 (dom-capture-v6부터). text 글자 입력, select 선택 상자, checkbox 체크, choice 하나 고르기(같은 name의 radio·role=radiogroup을 칸 하나로), other 파일·슬라이더 등. 없거나 null이면 모름"
+        },
+        "options": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "description": "choice·select의 선택지 이름 (최대 20개). 그 밖의 칸은 null"
+        },
+        "data_category": {
+          "enum": [
+            "none",
+            "low",
+            "basic",
+            "contact",
+            "high",
+            null
+          ],
+          "description": "24슬롯 규칙표용 (슬롯_필드_대조.md) S16: 개인정보 종류. low 닉네임, basic 이름·이메일, contact 전화·상세 주소, high 신분증·금융·생체. 법률상 등급이 아닌 PIPO 분류"
+        }
+      }
+    },
+    "element": {
+      "type": "object",
+      "required": [
+        "element_id",
+        "order_idx",
+        "phase",
+        "kind"
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x_": {}
+      },
+      "properties": {
+        "element_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "실행마다 같아야 함 (DOM 경로 해시 등)"
+        },
+        "order_idx": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "위→아래 순서. 페이지 전체에서 겹치지 않게"
+        },
+        "phase": {
+          "enum": [
+            "landing",
+            "funnel"
+          ]
+        },
+        "step_no": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "description": "funnel일 때 단계 번호 (sources index와 같음)"
+        },
+        "kind": {
+          "enum": [
+            "hero",
+            "text",
+            "notice",
+            "terms",
+            "guide",
+            "info",
+            "benefit",
+            "cta",
+            "button",
+            "link",
+            "form",
+            "input",
+            "auth",
+            "app_install",
+            "roulette",
+            "mission",
+            "quiz",
+            "modal",
+            "image",
+            "decor",
+            "other"
+          ],
+          "description": "참여 방식(roulette, mission, quiz, app_install, auth)은 이 목록에서만 고름. 어느 것이 낯선지는 규칙표가 정함"
+        },
+        "bbox": {
+          "$ref": "#/$defs/bbox"
+        },
+        "y_top_pct": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "bbox.y / page_height_px (참고용, 엔진은 px 사용)"
+        },
+        "sticky": {
+          "type": "boolean",
+          "description": "position fixed·sticky"
+        },
+        "interactive": {
+          "type": "boolean"
+        },
+        "interaction": {
+          "enum": [
+            "tap",
+            "swipe",
+            "drag",
+            "modal_close",
+            "none",
+            null
+          ]
+        },
+        "text": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "text_chars": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "font_px": {
+          "$ref": "#/$defs/nullable_number"
+        },
+        "font_weight": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "계산된 font-weight (700 이상이면 굵게). WCAG 큰 글 판단에 씀"
+        },
+        "label": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "버튼·링크 문구 원문"
+        },
+        "href": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "destination": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^(funnel_step_[1-9][0-9]*|in_place|external|same_page|unknown)$",
+          "description": "누르면 가는 곳의 사실: funnel_step_<n>, in_place(이동 없이 그 자리에서 참여가 끝남: 쿠폰 받기 등), external, same_page(같은 장 안 이동·앵커), unknown"
+        },
+        "external_url": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "disabled": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "누르는 요소가 꺼진 상태로 저장됐는가 (dom-capture-v8부터, 없어도 됨). 표준 표시만 봄: disabled 속성(꺼진 fieldset 안 포함), aria-disabled=\"true\". true면 fg·bg·contrast는 null (누를 수 있는 상태의 색이 아니라 재지 않음). 크기·글자 크기는 그대로 잼. 등급 규칙은 이 필드를 읽지 않음"
+        },
+        "fg": {
+          "$ref": "#/$defs/color"
+        },
+        "bg": {
+          "$ref": "#/$defs/color"
+        },
+        "contrast": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 1,
+          "maximum": 21,
+          "description": "WCAG 2.x 대비비 계산값. CTA는 버튼 글자 vs 버튼 배경, 글 요소(text·notice·terms·guide)는 글이 가장 많은 노드의 글자색 vs 처음 만나는 불투명 배경 (2026-12-01부터 글 요소도)"
+        },
+        "urgency": {
+          "enum": [
+            "deadline",
+            "limited_qty",
+            "none",
+            null
+          ]
+        },
+        "urgency_detail": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "deadline_text": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "deadline_at": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "ISO 날짜로 읽혔을 때만"
+            },
+            "remaining": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "description": "남은 수량이 숫자로 보이면"
+            },
+            "remaining_hours": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "description": "24슬롯 규칙표용 (슬롯_필드_대조.md) S10: captured_at 기준 마감까지 남은 시간(시간). 0 이하 = 종료"
+            },
+            "supply_total": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0,
+              "description": "24슬롯 규칙표용 (슬롯_필드_대조.md) S11: 처음 공급량 (예: '50 / 1,000개'의 1000)"
+            }
+          }
+        },
+        "benefit": {
+          "$ref": "#/$defs/benefit"
+        },
+        "fields": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/field"
+          }
+        },
+        "close_bbox": {
+          "$ref": "#/$defs/bbox"
+        },
+        "progress": {
+          "enum": [
+            "none",
+            "text",
+            "step_partial",
+            "step",
+            "percent",
+            "percent_remaining",
+            null
+          ],
+          "description": "24슬롯 규칙표용 (슬롯_필드_대조.md) S22: none 없음, text 일반 과정 설명, step_partial 현재·전체 단계 중 하나만, step 현재/전체 단계, percent 정확한 진행률, percent_remaining 진행 + 남은 작업·다음 행동"
+        },
+        "alt": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source": {
+          "enum": [
+            "dom",
+            "ocr",
+            "llm",
+            "manual",
+            "manual_from_page_text",
+            null
+          ],
+          "description": "이 요소 사실을 어디서 얻었나"
+        },
+        "ocr_confidence": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "evidence": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "description": "근거 HTML 조각이나 원문 한 줄"
+        },
+        "label_cues": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": false,
+          "description": "24슬롯 규칙표용 (슬롯_필드_대조.md) S05: 버튼 문구 단서 (사실)",
+          "properties": {
+            "action": {
+              "type": [
+                "boolean",
+                "null"
+              ],
+              "description": "행동 동사가 있음 (받기·응모·가입·구매 …)"
+            },
+            "object": {
+              "type": [
+                "boolean",
+                "null"
+              ],
+              "description": "행동의 대상이 있음 (쿠폰·이벤트·적립금 …)"
+            },
+            "result": {
+              "type": [
+                "boolean",
+                "null"
+              ],
+              "description": "결과가 있음 (즉시 발급·바로 지급 …)"
+            },
+            "info_only": {
+              "type": [
+                "boolean",
+                "null"
+              ],
+              "description": "정보 이동만 (자세히 보기·더 알아보기)"
+            },
+            "mismatch": {
+              "type": [
+                "boolean",
+                "null"
+              ],
+              "description": "문구와 실제 경로가 다름이 확인됨. 확인 못 하면 null"
+            }
+          }
+        },
+        "material": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "24슬롯 규칙표용 (슬롯_필드_대조.md) S08: 혜택 내용·최소 구매·참여 자격·지급 조건의 원문"
+        },
+        "reveal_via": {
+          "enum": [
+            "none",
+            "expand",
+            "next_page",
+            "after_submit",
+            null
+          ],
+          "description": "24슬롯 규칙표용 (슬롯_필드_대조.md) S08: 이 글을 보려면 필요한 행동. none 그냥 보임, expand 접힌 곳 펼치기, next_page 다른 화면, after_submit 신청 뒤에만"
+        },
+        "social_proof": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": false,
+          "description": "24슬롯 규칙표용 (슬롯_필드_대조.md) S12: 사회적 증거 표시",
+          "properties": {
+            "type": {
+              "enum": [
+                "none",
+                "qualitative",
+                "count",
+                "rating",
+                "review",
+                null
+              ],
+              "description": "qualitative 인기·BEST 같은 말만, count 참여자·구매자 수, rating 평점, review 후기"
+            },
+            "count": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "description": "표시된 수"
+            },
+            "rating": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "description": "표시된 평점"
+            },
+            "has_basis": {
+              "type": [
+                "boolean",
+                "null"
+              ],
+              "description": "집계 기준(시점)이나 출처 표시가 있음"
+            },
+            "source_link": {
+              "type": [
+                "boolean",
+                "null"
+              ],
+              "description": "원본 후기·출처를 확인할 수 있음"
+            }
+          }
+        },
+        "context_switch": {
+          "enum": [
+            "same_tab",
+            "new_tab",
+            "other_site",
+            "app_open",
+            "app_install",
+            null
+          ],
+          "description": "24슬롯 규칙표용 (슬롯_필드_대조.md) S17: 누르면 일어나는 환경 전환. new_tab 같은 서비스 새 탭·창"
+        },
+        "modal": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": false,
+          "description": "24슬롯 규칙표용 (슬롯_필드_대조.md) S20: kind=modal일 때 팝업 사실 (필수 인증창은 kind=auth)",
+          "properties": {
+            "blocking": {
+              "type": [
+                "boolean",
+                "null"
+              ],
+              "description": "뒤 화면 조작을 막음"
+            },
+            "dismissible": {
+              "type": [
+                "boolean",
+                "null"
+              ],
+              "description": "닫을 수 있음"
+            },
+            "reappears": {
+              "type": [
+                "boolean",
+                "null"
+              ],
+              "description": "닫은 뒤 다시 뜸"
+            }
+          }
+        },
+        "repeat_n": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "description": "반복 카드·목록을 요소 하나로 묶었을 때 묶인 개수"
+        }
+      }
+    }
+  }
+}

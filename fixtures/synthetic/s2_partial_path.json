@@ -1,0 +1,49 @@
+{
+  "_notes": [
+    "사실만 기록. 등급(1~5)·점수·좋고 나쁨 판단 없음. 등급은 config/slot_rulebook_v1.csv가 정함.",
+    "24슬롯 엔진 검사용 합성 페이지(가상 브랜드 '모아마켓'). 손으로 적은 값. 엔진 규칙·임시값 결정이나 판정 근거로 쓰지 않음.",
+    "참여 경로가 중간까지만 수집된 경우: 주문하기 뒤 주문서 1장만 모았고 로그인·결제는 모으지 못함 (capture_status = partial). 엔진_패치노트.md D11.",
+    "뷰포트 1440x900 (PC)."
+  ],
+  "schema_version": "v1",
+  "page_id": "syn_s2_partial_path",
+  "harness_version": "manual-v1",
+  "captured_at": "2026-12-03",
+  "mock_state": null,
+  "sources": [
+    {"index": 0, "kind": "folder", "ref": "synthetic/s2_partial_path/0_landing", "sha256": null},
+    {"index": 1, "kind": "folder", "ref": "synthetic/s2_partial_path/1_order", "sha256": null}
+  ],
+  "viewport": {"w": 1440, "h": 900, "device": "desktop"},
+  "page_height_px": 1800,
+  "modal_checked": true,
+  "warnings": ["주문서 다음 장(로그인·결제)은 수집하지 못함"],
+  "capture_status": "partial",
+  "min_spend_krw": 0,
+  "auth": {"type": null, "count": null},
+  "tasks": {"simple": 1, "short_text": 0, "long_text": 0},
+  "conditions": [],
+  "invite": {"share_required": false, "invite_count": 0, "invitee_action": null},
+  "required_hscroll_px": 0,
+  "elements": [
+    {"element_id": "hero", "order_idx": 0, "phase": "landing", "kind": "hero", "bbox": [0, 0, 1440, 280],
+     "text": "모아마켓 명함 인쇄 첫 주문 할인", "text_chars": 17, "font_px": 40, "contrast": 12.0, "source": "manual"},
+    {"element_id": "benefit_main", "order_idx": 1, "phase": "landing", "kind": "benefit", "bbox": [360, 400, 720, 160],
+     "text": "첫 주문 3,000원 할인", "text_chars": 13, "font_px": 28, "contrast": 10.0, "source": "manual",
+     "benefit": {"type": "fixed", "amount_krw": 3000, "rate_pct": null, "cap_krw": null, "text": "3,000원 할인",
+                 "odds_disclosed": null, "paid_after_hours": 0},
+     "material": true, "reveal_via": "none"},
+    {"element_id": "cta_order", "order_idx": 2, "phase": "landing", "kind": "cta", "bbox": [560, 700, 320, 56],
+     "interactive": true, "sticky": false, "label": "주문하기", "text": "주문하기", "text_chars": 4,
+     "font_px": 18, "font_weight": 400, "contrast": 7.5, "destination": "funnel_step_1",
+     "context_switch": "same_tab", "source": "manual",
+     "label_cues": {"action": true, "object": false, "result": false, "info_only": false, "mismatch": false}},
+
+    {"element_id": "s1_order_form", "order_idx": 10, "phase": "funnel", "step_no": 1, "kind": "form", "bbox": null,
+     "interactive": true, "source": "manual",
+     "fields": [{"name": "quantity", "type": "number", "required": true, "sensitive": false, "group": null,
+                 "data_category": "none"},
+                {"name": "paper", "type": "select", "required": true, "sensitive": false, "group": null,
+                 "data_category": "none"}]}
+  ]
+}

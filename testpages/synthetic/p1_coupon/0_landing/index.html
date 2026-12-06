@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>누리장터 감사 쿠폰</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif;color:#222222;background:#FFFFFF;line-height:1.5}
+.header{height:56px;display:flex;align-items:center;padding:0 20px;border-bottom:1px solid #EEEEEE}
+.logo{width:28px;height:28px;border-radius:8px;background:#2B7A4B;margin-right:8px}
+.brand{font-size:17px;font-weight:700}
+.hero{padding:28px 20px 20px;background:#F3FAF5}
+.period{font-size:14px;color:#2B7A4B;font-weight:700}
+.hero h1{font-size:26px;line-height:1.35;margin-top:8px}
+.coupon{margin-top:20px;height:120px;border-radius:14px;background:#2B7A4B;color:#FFFFFF;display:flex;flex-direction:column;justify-content:center;padding:0 24px}
+.coupon .amt{font-size:34px;font-weight:800}
+.coupon .cond{font-size:14px}
+.btn{display:block;width:335px;margin:16px 20px 0;height:56px;border:0;border-radius:10px;font-size:18px;font-weight:700;text-align:center;line-height:56px;text-decoration:none;cursor:pointer;font-family:inherit}
+.btn-main{background:#1F5C38;color:#FFFFFF}
+.btn-sub{background:#FFD44D;color:#222222;height:48px;line-height:48px;font-size:16px}
+.toast{margin:10px 20px 0;font-size:14px;color:#2B7A4B;min-height:21px}
+.sec{padding:32px 20px 8px}
+.sec h2{font-size:20px}
+.sec p{font-size:15px;color:#555555;margin-top:8px}
+.ship{margin:16px 20px 0;height:96px;border-radius:14px;border:2px dashed #2B7A4B;display:flex;flex-direction:column;justify-content:center;padding:0 20px}
+.ship .amt{font-size:26px;font-weight:800;color:#2B7A4B}
+.goods{margin:24px 20px 0;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.goods div{height:120px;border-radius:12px;background:#E4EFE8}
+.link-out{display:block;margin:20px 20px 0;height:44px;line-height:44px;text-align:center;font-size:15px;color:#1F5C38;border:1px solid #1F5C38;border-radius:10px;text-decoration:none}
+.notice{margin-top:36px;padding:24px 20px;background:#F5F5F5}
+.notice h3{font-size:16px}
+.notice li{font-size:13px;color:#666666;margin-top:6px;margin-left:16px}
+.foot{padding:20px;font-size:12px;color:#888888;text-align:center}
+</style>
+</head>
+<body>
+<div class="header" id="header"><span class="logo"></span><span class="brand">누리장터</span></div>
+
+<section class="hero" id="hero">
+  <p class="period">11.24 - 11.30 23:59까지</p>
+  <h1>이번 주만, 누리장터<br>감사 쿠폰을 드려요</h1>
+  <div class="coupon" id="benefit_coupon_main">
+    <span class="amt">5,000원 할인</span>
+    <span class="cond">3만 원 이상 구매 시 사용 · 발급 후 7일</span>
+  </div>
+</section>
+
+<button type="button" class="btn btn-main" id="cta_coupon_main" onclick="this.textContent='발급 완료';document.getElementById('toast1').textContent='쿠폰함에 5,000원 쿠폰이 들어갔어요.'">5,000원 쿠폰 받기</button>
+<p class="toast" id="toast1"></p>
+
+<section class="sec" id="how_to_use">
+  <h2>쿠폰은 이렇게 써요</h2>
+  <p>쿠폰 받기를 누르면 바로 쿠폰함에 들어가요. 주문서에서 쿠폰 적용을 누르면 결제 금액에서 빠져요. 다른 할인 쿠폰과 함께 쓸 수 없어요.</p>
+</section>
+
+<section class="sec" id="ship_title">
+  <h2>배송비 쿠폰도 받아 가세요</h2>
+</section>
+<div class="ship" id="benefit_coupon_ship">
+  <span class="amt">배송비 3,000원 할인</span>
+  <span style="font-size:14px;color:#555555">금액 조건 없음 · 1회</span>
+</div>
+<button type="button" class="btn btn-sub" id="cta_coupon_ship" onclick="this.textContent='발급 완료'">배송비 쿠폰 받기</button>
+
+<div class="goods" id="goods_img"><div></div><div></div><div></div><div></div></div>
+<a class="link-out" id="cta_goods_external" href="https://example.com/nurijangteo/goods" target="_blank">쿠폰 쓸 수 있는 상품 보러 가기</a>
+
+<section class="notice" id="notice_block">
+  <h3>유의사항</h3>
+  <ul>
+    <li>쿠폰은 2026년 11월 30일 23시 59분까지 받을 수 있습니다.</li>
+    <li>5,000원 쿠폰은 3만 원 이상 주문에만 쓸 수 있습니다.</li>
+    <li>쿠폰은 계정당 1회만 받을 수 있으며 발급일로부터 7일 동안 쓸 수 있습니다.</li>
+    <li>주문을 취소하면 쿠폰은 유효기간 안에서만 돌려드립니다.</li>
+    <li>일부 상품(상품권, 예약 상품)에는 쓸 수 없습니다.</li>
+    <li>회사 사정에 따라 이벤트가 바뀌거나 일찍 끝날 수 있습니다.</li>
+  </ul>
+</section>
+<p class="foot" id="footer_note">BIBO 작동 시험용 합성 페이지 · 누리장터는 가상 브랜드입니다</p>
+</body>
+</html>

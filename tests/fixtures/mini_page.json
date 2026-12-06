@@ -1,0 +1,27 @@
+{
+  "schema_version": "v0",
+  "page_id": "mini_v0",
+  "viewport": {"w": 375, "h": 812, "device": "mobile"},
+  "page_height_px": 3000,
+  "elements": [
+    {"element_id": "hero_title", "order_idx": 0, "phase": "landing", "kind": "text",
+     "bbox": [16, 80, 343, 96], "sticky": false, "text": "봄맞이 페이스사인 등록 이벤트", "text_chars": 16},
+    {"element_id": "hero_image", "order_idx": 1, "phase": "landing", "kind": "image",
+     "bbox": [0, 200, 375, 500], "alt": "얼굴 인증 그림"},
+    {"element_id": "benefit_main", "order_idx": 2, "phase": "landing", "kind": "benefit",
+     "bbox": [16, 900, 343, 200], "benefit": {"type": "fixed", "amount_krw": 5000, "rate_pct": null}},
+    {"element_id": "notice_long", "order_idx": 3, "phase": "landing", "kind": "notice",
+     "bbox": [16, 1200, 343, 300], "text_chars": 420},
+    {"element_id": "cta_main", "order_idx": 4, "phase": "landing", "kind": "cta",
+     "bbox": [16, 1600, 343, 52], "fg": "#FFFFFF", "bg": "#1E64FF", "contrast": 4.9,
+     "label": "지금 참여하기", "urgency": "deadline"},
+    {"element_id": "footer_deco", "order_idx": 5, "phase": "landing", "kind": "image",
+     "bbox": [0, 2700, 375, 200], "alt": "회사 로고"},
+    {"element_id": "step1_form", "order_idx": 10, "phase": "funnel", "step_no": 1, "kind": "form",
+     "bbox": [16, 200, 343, 48], "contrast": 4.6,
+     "fields": [{"name": "name", "sensitive": false, "required": true},
+                {"name": "phone", "sensitive": true, "required": true}]},
+    {"element_id": "step2_app", "order_idx": 11, "phase": "funnel", "step_no": 2, "kind": "app_install",
+     "bbox": [16, 300, 343, 52], "contrast": 5.2, "label": "앱 설치하고 등록 완료"}
+  ]
+}

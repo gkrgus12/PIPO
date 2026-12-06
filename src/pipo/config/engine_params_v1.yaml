@@ -1,0 +1,243 @@
+# 엔진 숫자 v1 (엔진 v1 = 24슬롯이 읽음. 엔진_패치노트.md). 모든 숫자는 설계 가정.
+# 형식 (구현계획 2-1): value / placeholder / status (TBD | assumed | sourced) / source
+# - value: null 이면 빈칸. --placeholders 없이는 실행 거부, 쓰면 has_placeholder = true
+# - 1·3·5단계 기준값(anchor)만 적고 2·4단계는 양옆 평균 (설계_빈칸과_엔진계산.md 3-2)
+# - 슬롯 세기(k..): 슬롯 하나에 숫자 하나. 부담·특성 슬롯 = k × (등급 - 1)/4, 긍정 슬롯 부족분 = k × (5 - 등급)/4 (D12)
+#   전부 근거 없는 임시값이라 status: TBD. --placeholders 없이는 실행 거부
+
+engine_version: v1
+
+# ---- 시작값 (3-3) ----
+m0_by_interest:
+  value: {1: 0.3, 3: 0.5, 5: 0.7}
+  status: assumed
+  source: 축_정의.md 4-1
+m0_unscored:
+  value: 0.5
+  status: assumed
+  source: 결정 D2 개정 (2026-12-01, 사용자). INT 미채점 = 관심 "모름" = INT 3단계와 같은 시작값 (m0_by_interest 3단계 0.5). 봇 집단 v0.8이 취미에 없는 사람을 "모름"으로 보고 3단계 중심에 두므로 맞춤 (v0.8에서 1단계는 어느 주제든 2% 미만). 이전 값 0.3(D2 2026-11-29, "관심 확인 안 됨" = 1단계)
+p0:
+  value: 1.0
+  status: assumed
+  source: 축_정의.md 4-1
+
+# ---- R2 단계 안 개인차 (3-2) ----
+r2_half_width:
+  value: 0.5
+  status: assumed
+  source: 설계_빈칸과_엔진계산.md 3-2 (L ± 0.5단계 사이 균등)
+
+# ---- T1 ② 조작 ----
+t1_fail_prob:
+  value: {1: 0.4, 3: 0.15, 5: 0.02}
+  status: assumed
+  source: 축_정의.md 2장 T1
+op_difficulty_mult:        # S01·S02·S03 중 가장 낮은 등급 -> 실패 확률 배수 (1·3·5 사이 직선). 셋 다 없으면 배수 1.0
+                           # 5단계 0 = 크기·글자·대비 기준을 전부 만족한 버튼에서는 조작 실패가 없음 (D21). 4단계는 직선에서 0.5
+  value: null
+  placeholder: {1: 2.0, 3: 1.0, 5: 0.0}
+  status: TBD
+  source: 엔진_패치노트.md D5·D12·D21. 5단계 0.5 -> 0 (D21, 2026-12-03. 원칙에서 나온 값이고 실측이 아님). 1단계 2.0·3단계 1.0은 그대로
+op_fail_patience_cost:     # c_fail: 끝내 조작 실패 시 인내 감소
+  value: null
+  placeholder: 0.5
+  status: TBD
+  source: null
+
+# ---- T2 ① 보이나 ----
+depth_unit:                # pct(페이지 높이 대비 %) | screens(화면 수)
+                           # 도달 깊이 px: pct = 깊이% × page_height_px, screens = 화면 수 × viewport.h
+  value: screens
+  status: assumed
+  source: 엔진_패치노트.md D8 (2026-12-03). 단위 선택이고 숫자가 아님. 화면 수 값(t2_reach_depth_screens)은 TBD 그대로
+t2_reach_depth_pct:        # depth_unit = pct일 때만 씀 (지금은 안 씀)
+  value: {1: 30, 3: 60, 5: 100}
+  status: assumed
+  source: 축_정의.md 2장 T2
+t2_reach_depth_screens:    # 1·3·5단계 화면 수, "end" = 페이지 끝. 근거 있는 숫자가 아님
+  value: null
+  placeholder: {1: 1.5, 3: 3.0, 5: end}
+  status: TBD
+  source: 설계_빈칸과_엔진계산.md 1-3 Q3 (제안값)
+t2_read_prob:
+  value: {1: 0.2, 3: 0.5, 5: 0.9}
+  status: assumed
+  source: 축_정의.md 2장 T2
+
+
+# ---- T3 ② 재시도, ③ 외부·앱 전환(S17) ----
+t3_unfamiliar_penalty:     # S17에서 T3 축 값으로 재사용: ΔM -= k17 × (등급 - 1)/4 × 이 값
+  value: {1: 0.3, 3: 0.1, 5: 0.02}
+  status: assumed
+  source: 축_정의.md 2장 T3
+t3_retry_prob:
+  value: {1: 0.2, 3: 0.5, 5: 0.8}
+  status: assumed
+  source: 축_정의.md 2장 T3
+
+# ---- T4 ④ 인내 ----
+t4_allowed_steps:
+  value: {1: 6, 3: 4, 5: 2}
+  status: assumed
+  source: 축_정의.md 2장 T4
+t4_fatigue_offset:         # ΔP = -(1/허용 단계) × (이 값 - min(M, M_cap))
+  value: 1.5
+  status: assumed
+  source: 축_정의.md 4-2
+m_cap:
+  value: null
+  placeholder: 1.0
+  status: TBD
+  source: 설계_빈칸과_엔진계산.md 3-4 (제안값)
+
+# ---- T5 ⑤ 결정 ----
+t5_click_threshold:
+  value: {1: 0.7, 3: 0.5, 5: 0.3}
+  status: assumed
+  source: 축_정의.md 2장 T5
+click_tau:
+  value: null
+  placeholder: 0.1
+  status: TBD
+  source: null
+urgency_drop:              # T5 긴급성 반응. 클릭 식에 더하는 값 = k_urg × (max(S10, S11) - 1)/4 × 이 값
+  value: null
+  placeholder: {1: 0.02, 3: 0.05, 5: 0.12}
+  status: TBD
+  source: null
+delta_rejudge:             # 한 번 판정한 뒤 M이 이만큼 올라야 다음 CTA에서 다시 판정 (3-7)
+  value: null
+  placeholder: 0.1
+  status: TBD
+  source: null
+
+# ---- T6 ③ 혜택 ----
+t6_benefit_mult:
+  value: {1: 0.8, 3: 1.0, 5: 1.5}
+  status: assumed
+  source: 축_정의.md 2장 T6
+benefit_base_gain:         # ΔM += 이 값 × S06 등급 × 확정성 보정 × 지연 보정 × T6 배수 × (1 - M)
+  value: null
+  placeholder: 0.1
+  status: TBD
+  source: null
+
+# ---- T7 ③ 개인정보 ----
+t7_field_penalty:          # S16에서 T7 축 값으로 재사용: ΔM -= k16 × (등급 - 1)/4 × 이 값
+  value: {1: 0.02, 3: 0.06, 5: 0.15}
+  status: assumed
+  source: 축_정의.md 2장 T7
+# ---- CTA 목적지 (요소 사실 v1 destination) ----
+# funnel_step_<n> = 참여 CTA (② 조작·⑤ 클릭 판정, funnel 진입). in_place = 참여 CTA, 이동 없이 그 자리에서 참여 완료(쿠폰 받기 등: 클릭 = convert_click, funnel 안 들어감).
+# external·same_page = 참여 아님 (②·⑤ 없이 지나감)
+cta_unknown_destination_as:  # destination이 unknown이거나 없을 때: participation | not_participation
+  value: participation
+  status: assumed
+  source: 결정 D1 (2026-11-29). 목적지 사실이 없는 옛 요소 사실도 전과 같이 동작하게 참여로 봄. 이벤트 unknown 칸에 destination이 남음
+
+# ==== 슬롯 세기 (엔진_패치노트.md D12·D14, 2026-12-03). 전부 근거 없는 임시값 = TBD ====
+# ---- ① 보이나 ----
+k21:   # S21 가로 탐색(T2 단계 아님, 봇마다 주사위 한 번): 떠 있지 않은 목표 CTA를 볼 확률 × (1 - k21 × (등급 - 1)/4)
+  value: null
+  placeholder: 0.5
+  status: TBD
+  source: "엔진_패치노트.md 구현 기록 (임시값 크기: 5단계에서 절반이 못 봄)"
+# ---- ③ 의향 M: 혜택 보정 ----
+k07:   # S07 확정성 보정 c = 1 - k07 × (5 - 등급)/4 × (1 - a07 × t5n)
+  value: null
+  placeholder: 0.5
+  status: TBD
+  source: "엔진_패치노트.md 구현 기록 (임시값 크기: 추첨·확률 미공개(1단계)면 혜택이 최대 절반)"
+a07:   # T5가 높을수록 낮은 확정성을 덜 싫어함: 감소분에 (1 - a07 × t5n)
+  value: null
+  placeholder: 0.5
+  status: TBD
+  source: "엔진_패치노트.md 구현 기록 (임시값 크기: T5 최고 봇은 감소가 절반)"
+k24:   # S24 지연 보정 d = 1 - k24 × (등급 - 1)/4 × (b24 + (1 - b24) × t5n)
+  value: null
+  placeholder: 0.5
+  status: TBD
+  source: "엔진_패치노트.md 구현 기록 (임시값 크기: 30일 초과(5단계)면 혜택이 최대 절반)"
+b24:   # T5 최저 봇에게도 남는 지연 감소 비율
+  value: null
+  placeholder: 0.5
+  status: TBD
+  source: "엔진_패치노트.md 구현 기록 (임시값 크기: c·d가 0.5~1 범위)"
+# ---- ③ 의향 M: 사회적 증거·부담 ----
+k12:   # S12 사회적 증거(축 없음): ΔM += k12 × (등급 - 1)/4 × (1 - M)
+  value: null
+  placeholder: 0.1
+  status: TBD
+  source: "엔진_패치노트.md 구현 기록 (임시값 크기: benefit_base_gain(0.1)과 같은 크기)"
+k09:   # S09 최소 결제: ΔM -= k09 × (등급 - 1)/4 × T6 배수(0.8~1.5)
+  value: null
+  placeholder: 0.15
+  status: TBD
+  source: "엔진_패치노트.md 구현 기록 (임시값 크기: 최대 0.12~0.225)"
+k16:   # S16 개인정보 수준: ΔM -= k16 × (등급 - 1)/4 × T7 값(0.02~0.15)
+  value: null
+  placeholder: 2.0
+  status: TBD
+  source: "엔진_패치노트.md 구현 기록 (임시값 크기: 최대 0.30. 이전 식의 필수 항목 2~5개분)"
+k17:   # S17 외부·앱 전환: ΔM -= k17 × (등급 - 1)/4 × T3 값(0.3~0.02)
+  value: null
+  placeholder: 1.0
+  status: TBD
+  source: "엔진_패치노트.md 구현 기록 (임시값 크기: 5단계가 이전 낯섦 페널티와 같은 값)"
+k23:   # S23 타인 의존: ΔM -= k23 × (등급 - 1)/4 × (1 - w23 × t3n)
+  value: null
+  placeholder: 0.15
+  status: TBD
+  source: "엔진_패치노트.md 구현 기록 (임시값 크기: k09와 같은 크기)"
+w23:   # S23의 T3 조절 폭. 0이면 조절 없음 (D6: 약하게, 민감도 측정에서 껐다 켬)
+  value: null
+  placeholder: 0.2
+  status: TBD
+  source: "엔진_패치노트.md 구현 기록 (임시값 크기: 약하게)"
+# ---- ④ 인내 P: 부담 단위 (단계 하나 = 1단위). ΔP = -단위 × (1/허용 단계) × (t4_fatigue_offset - M) ----
+k13:   # S13 단계 수: (등급 - 1) × k13 단위를 참여 단계 수로 나눠 단계 진입마다
+  value: null
+  placeholder: 1.0
+  status: TBD
+  source: "엔진_패치노트.md 구현 기록 (임시값 크기: 단계 하나 = 1단위)"
+k14:   # S14 필수 입력: k14 × (등급 - 1)/4 단위
+  value: null
+  placeholder: 2.0
+  status: TBD
+  source: "엔진_패치노트.md 구현 기록 (임시값 크기: 이전 식의 입력 항목 4개분(0.5씩))"
+k15:   # S15 로그인·인증: k15 × (등급 - 1)/4 단위
+  value: null
+  placeholder: 1.5
+  status: TBD
+  source: "엔진_패치노트.md 구현 기록 (임시값 크기: 단계 1.5개분)"
+k18:   # S18 작업량: k18 × (등급 - 1)/4 단위
+  value: null
+  placeholder: 2.0
+  status: TBD
+  source: "엔진_패치노트.md 구현 기록 (임시값 크기: k14와 같은 크기)"
+k19:   # S19 조건 이해 (유의사항을 읽은 봇만): k19 × (등급 - 1)/4 단위
+  value: null
+  placeholder: 1.0
+  status: TBD
+  source: "엔진_패치노트.md 구현 기록 (임시값 크기: 이전 식의 긴 안내 1단위)"
+k20:   # S20 팝업 (들어올 때 한 번): k20 × (등급 - 1)/4 단위
+  value: null
+  placeholder: 1.0
+  status: TBD
+  source: "엔진_패치노트.md 구현 기록 (임시값 크기: 단계 1개분)"
+k22:   # S22 진행 안내: 참여 경로 인내 감소에 (1 - k22 × (등급 - 1)/4)
+  value: null
+  placeholder: 0.3
+  status: TBD
+  source: "엔진_패치노트.md 구현 기록 (임시값 크기: 최대 30% 줄임)"
+# ---- ⑤ 결정 ----
+k05:   # S05 문구 구체성: 클릭 기준 += k05 × (5 - 등급)/4 × (0.5 + 0.5 × t2n)
+  value: null
+  placeholder: 0.1
+  status: TBD
+  source: "엔진_패치노트.md 구현 기록 (임시값 크기: click_tau(0.1) 한 칸, urgency_drop 최대(0.12)와 같은 크기)"
+k_urg:   # 긴급성 = k_urg × (max(S10, S11) - 1)/4 × urgency_drop
+  value: null
+  placeholder: 1.0
+  status: TBD
+  source: "엔진_패치노트.md 구현 기록 (임시값 크기: 5단계가 이전 최고 등급과 같은 값)"

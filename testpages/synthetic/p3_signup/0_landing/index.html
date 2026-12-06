@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>온새미몰 신규 회원 혜택</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif;color:#2A2420;background:#FFF8F0;line-height:1.6;padding-bottom:96px}
+.header{height:56px;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;color:#B5532A;background:#FFFFFF}
+.hero{padding:36px 24px 32px;text-align:center}
+.hero .tag{display:inline-block;padding:4px 12px;border-radius:14px;background:#B5532A;color:#FFFFFF;font-size:13px}
+.hero h1{font-size:28px;line-height:1.35;margin-top:14px}
+.hero .box{margin:24px auto 0;width:280px;height:180px;border-radius:20px;background:#F2D2B8;position:relative}
+.hero .box::after{content:"";position:absolute;left:120px;top:0;width:40px;height:180px;background:#B5532A}
+.benefit{margin:0 20px;padding:24px 20px;border-radius:16px;background:#FFFFFF}
+.benefit h2{font-size:20px}
+.benefit .big{font-size:30px;font-weight:800;color:#B5532A;margin-top:6px}
+.benefit p{font-size:14px;color:#6B615A;margin-top:6px}
+.grade{margin:16px 20px 0;padding:20px;border-radius:16px;background:#FFFFFF}
+.grade h3{font-size:17px}
+.grade table{width:100%;margin-top:10px;border-collapse:collapse;font-size:14px}
+.grade td{padding:8px 0;border-top:1px solid #EFE6DD}
+.grade td:last-child{text-align:right;font-weight:700}
+.steps{padding:32px 20px 0}
+.steps h3{font-size:18px}
+.steps li{margin:8px 0 0 18px;font-size:15px;color:#4F4640}
+.notice{margin-top:32px;padding:24px 20px;background:#F1EAE2}
+.notice h3{font-size:16px}
+.notice li{font-size:13px;color:#6B615A;margin:6px 0 0 16px}
+.foot{padding:20px;font-size:12px;color:#8C827A;text-align:center}
+.floating{position:fixed;left:0;right:0;bottom:0;padding:12px 20px 24px;background:#FFF8F0}
+.floating a{display:block;height:56px;line-height:56px;border-radius:12px;background:#B5532A;color:#FFFFFF;font-size:18px;font-weight:700;text-align:center;text-decoration:none}
+</style>
+</head>
+<body>
+<div class="header" id="header">온새미몰</div>
+<section class="hero" id="hero">
+  <span class="tag">신규 회원 전용</span>
+  <h1>지금 가입하면<br>적립금을 바로 드려요</h1>
+  <div class="box"></div>
+</section>
+<section class="benefit" id="benefit_signup">
+  <h2>가입 축하 적립금</h2>
+  <p class="big">최소 3,000원</p>
+  <p>가입 즉시 지급 · 가입 경로에 따라 더 받을 수 있어요</p>
+</section>
+<section class="grade" id="grade_table">
+  <h3>가입 경로별 적립금</h3>
+  <table>
+    <tr><td>일반 가입</td><td>3,000원</td></tr>
+    <tr><td>추천인 코드 입력</td><td>5,000원</td></tr>
+    <tr><td>앱에서 가입</td><td>7,000원</td></tr>
+  </table>
+</section>
+<section class="steps" id="signup_steps">
+  <h3>가입은 4단계예요</h3>
+  <ol>
+    <li>약관 동의</li>
+    <li>휴대폰 본인인증</li>
+    <li>회원 정보 입력</li>
+    <li>가입 완료, 적립금 지급</li>
+  </ol>
+</section>
+<section class="notice" id="notice_block">
+  <h3>유의사항</h3>
+  <ul>
+    <li>가입 축하 적립금은 1인 1회만 지급합니다.</li>
+    <li>적립금은 지급일로부터 30일 동안 쓸 수 있으며 1만 원 이상 구매 시 사용할 수 있습니다.</li>
+    <li>탈퇴 후 다시 가입하면 적립금을 드리지 않습니다.</li>
+    <li>본인인증이 끝나야 가입이 완료됩니다.</li>
+  </ul>
+</section>
+<p class="foot" id="footer_note">BIBO 작동 시험용 합성 페이지 · 온새미몰은 가상 브랜드입니다</p>
+<div class="floating" id="floating_area"><a id="cta_floating" href="../1_step/index.html">회원가입하고 적립금 받기</a></div>
+</body>
+</html>

@@ -1,0 +1,339 @@
+{
+ "_notes": [
+  "BIBO 발표 시연용 합성 페이지(가상 브랜드 하늬마트) 정답지. 분석 근거가 아님.",
+  "measure_facts.py가 Edge 헤드리스 375x812(DPR 2, 모바일)에서 잰 값 + 손으로 적은 의미 사실(kind, benefit, urgency, destination, sensitive). 하네스 출력이 아님.",
+  "quality = landing과 주문서 두 장을 합친 결함 수 (디자인_판단기준.md 2장 C)."
+ ],
+ "schema_version": "v1",
+ "page_id": "demo_timesale_v2",
+ "harness_version": "manual-demo-v1",
+ "viewport": {
+  "w": 375,
+  "h": 812,
+  "device": "mobile"
+ },
+ "page_height_px": 1717,
+ "quality": {
+  "checked": true,
+  "broken_images": 0,
+  "upscaled_images": 0,
+  "h_overflow": false,
+  "text_clipped": 0,
+  "overlap_pairs": 0,
+  "placeholder_text": 0
+ },
+ "modal_checked": true,
+ "warnings": [],
+ "sources": [
+  {
+   "index": 0,
+   "kind": "folder",
+   "ref": "testpages/demo/timesale_v2/0_landing",
+   "sha256": null
+  },
+  {
+   "index": 1,
+   "kind": "folder",
+   "ref": "testpages/demo/timesale_v2/1_step",
+   "sha256": null
+  }
+ ],
+ "elements": [
+  {
+   "element_id": "hero",
+   "order_idx": 0,
+   "phase": "landing",
+   "kind": "hero",
+   "bbox": [
+    0,
+    52,
+    375,
+    202
+   ],
+   "sticky": false,
+   "interactive": false,
+   "text_chars": 40,
+   "urgency": "deadline",
+   "source": "dom",
+   "benefit": {
+    "type": "max",
+    "amount_krw": null,
+    "rate_pct": 55,
+    "cap_krw": null,
+    "text": "타임세일 최대 55% 할인"
+   }
+  },
+  {
+   "element_id": "product_1",
+   "order_idx": 1,
+   "phase": "landing",
+   "kind": "benefit",
+   "bbox": [
+    16,
+    270,
+    343,
+    330
+   ],
+   "sticky": false,
+   "interactive": false,
+   "text_chars": 58,
+   "urgency": "limited_qty",
+   "source": "dom",
+   "benefit": {
+    "type": "rate",
+    "amount_krw": null,
+    "rate_pct": 55,
+    "cap_krw": null,
+    "text": "55% 35,900원 (79,800원)"
+   }
+  },
+  {
+   "element_id": "cta_buy_1",
+   "order_idx": 2,
+   "phase": "landing",
+   "kind": "cta",
+   "bbox": [
+    31,
+    536,
+    313,
+    48
+   ],
+   "sticky": false,
+   "interactive": true,
+   "text_chars": 5,
+   "urgency": "none",
+   "source": "dom",
+   "contrast": 15.91,
+   "font_px": 16,
+   "font_weight": 700,
+   "label": "바로 구매",
+   "destination": "funnel_step_1"
+  },
+  {
+   "element_id": "product_2",
+   "order_idx": 3,
+   "phase": "landing",
+   "kind": "benefit",
+   "bbox": [
+    16,
+    615,
+    343,
+    330
+   ],
+   "sticky": false,
+   "interactive": false,
+   "text_chars": 64,
+   "urgency": "limited_qty",
+   "source": "dom",
+   "benefit": {
+    "type": "rate",
+    "amount_krw": null,
+    "rate_pct": 40,
+    "cap_krw": null,
+    "text": "40% 11,940원 (19,900원)"
+   }
+  },
+  {
+   "element_id": "cta_buy_2",
+   "order_idx": 4,
+   "phase": "landing",
+   "kind": "cta",
+   "bbox": [
+    31,
+    882,
+    313,
+    48
+   ],
+   "sticky": false,
+   "interactive": true,
+   "text_chars": 5,
+   "urgency": "none",
+   "source": "dom",
+   "contrast": 15.91,
+   "font_px": 16,
+   "font_weight": 700,
+   "label": "바로 구매",
+   "destination": "funnel_step_1"
+  },
+  {
+   "element_id": "product_3",
+   "order_idx": 5,
+   "phase": "landing",
+   "kind": "benefit",
+   "bbox": [
+    16,
+    961,
+    343,
+    306
+   ],
+   "sticky": false,
+   "interactive": false,
+   "text_chars": 36,
+   "urgency": "none",
+   "source": "dom",
+   "benefit": {
+    "type": "rate",
+    "amount_krw": null,
+    "rate_pct": 30,
+    "cap_krw": null,
+    "text": "30% 13,930원 (19,900원)"
+   }
+  },
+  {
+   "element_id": "cta_buy_3",
+   "order_idx": 6,
+   "phase": "landing",
+   "kind": "cta",
+   "bbox": [
+    31,
+    1204,
+    313,
+    48
+   ],
+   "sticky": false,
+   "interactive": true,
+   "text_chars": 5,
+   "urgency": "none",
+   "source": "dom",
+   "contrast": 15.91,
+   "font_px": 16,
+   "font_weight": 700,
+   "label": "바로 구매",
+   "destination": "funnel_step_1"
+  },
+  {
+   "element_id": "notice_block",
+   "order_idx": 7,
+   "phase": "landing",
+   "kind": "notice",
+   "bbox": [
+    0,
+    1299,
+    375,
+    342
+   ],
+   "sticky": false,
+   "interactive": false,
+   "text_chars": 308,
+   "urgency": "deadline",
+   "source": "dom",
+   "contrast": 6.84,
+   "font_px": 13,
+   "font_weight": 400
+  },
+  {
+   "element_id": "footer_note",
+   "order_idx": 8,
+   "phase": "landing",
+   "kind": "text",
+   "bbox": [
+    0,
+    1641,
+    375,
+    76
+   ],
+   "sticky": false,
+   "interactive": false,
+   "text_chars": 36,
+   "urgency": "none",
+   "source": "dom",
+   "contrast": 3.54,
+   "font_px": 12,
+   "font_weight": 400
+  },
+  {
+   "element_id": "s1_order_item",
+   "order_idx": 9,
+   "phase": "funnel",
+   "kind": "info",
+   "bbox": [
+    16,
+    119,
+    343,
+    70
+   ],
+   "sticky": false,
+   "interactive": false,
+   "step_no": 1,
+   "text_chars": 36,
+   "urgency": "none",
+   "source": "dom"
+  },
+  {
+   "element_id": "s1_order_form",
+   "order_idx": 10,
+   "phase": "funnel",
+   "kind": "form",
+   "bbox": [
+    0,
+    189,
+    375,
+    513
+   ],
+   "sticky": false,
+   "interactive": true,
+   "step_no": 1,
+   "fields": [
+    {
+     "name": "receiver",
+     "type": "text",
+     "required": true,
+     "sensitive": false
+    },
+    {
+     "name": "phone",
+     "type": "phone",
+     "required": true,
+     "sensitive": true
+    },
+    {
+     "name": "zipcode",
+     "type": "text",
+     "required": true,
+     "sensitive": true
+    },
+    {
+     "name": "address",
+     "type": "text",
+     "required": true,
+     "sensitive": true
+    },
+    {
+     "name": "memo",
+     "type": "text",
+     "required": false,
+     "sensitive": false
+    },
+    {
+     "name": "pay_method",
+     "type": "select",
+     "required": true,
+     "sensitive": false
+    }
+   ],
+   "urgency": "none",
+   "source": "dom"
+  },
+  {
+   "element_id": "s1_btn_pay",
+   "order_idx": 11,
+   "phase": "funnel",
+   "kind": "button",
+   "bbox": [
+    16,
+    726,
+    343,
+    54
+   ],
+   "sticky": false,
+   "interactive": true,
+   "step_no": 1,
+   "label": "결제하기",
+   "contrast": 4.96,
+   "font_px": 17,
+   "destination": "unknown",
+   "urgency": "none",
+   "source": "dom"
+  }
+ ]
+}

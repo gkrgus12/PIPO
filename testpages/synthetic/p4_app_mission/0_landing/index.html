@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>모락페이 첫 결제 캐시백</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif;color:#10233D;background:#FFFFFF;line-height:1.6;padding-bottom:88px}
+.header{height:52px;display:flex;align-items:center;padding:0 20px;font-size:17px;font-weight:800;color:#1E6FD9}
+.hero{padding:20px 20px 0}
+.hero .period{font-size:14px;color:#1E6FD9;font-weight:700}
+.hero h1{font-size:27px;line-height:1.35;margin-top:6px}
+.hero .ben{margin-top:16px;height:132px;border-radius:16px;background:#E8F1FD;padding:20px}
+.hero .ben b{display:block;font-size:30px;color:#1E6FD9}
+.hero .ben span{font-size:14px;color:#46607F}
+.btn{display:block;margin:18px 20px 0;width:335px;height:54px;line-height:54px;border-radius:12px;background:#1E6FD9;color:#FFFFFF;font-size:17px;font-weight:700;text-align:center;text-decoration:none}
+.phone{margin:28px auto 0;width:180px;height:320px;border-radius:28px;background:#10233D;padding:14px}
+.phone div{width:100%;height:100%;border-radius:18px;background:#E8F1FD}
+.mission{padding:36px 20px 0}
+.mission h2{font-size:20px}
+.mission li{list-style:none;margin-top:12px;padding:16px;border-radius:12px;border:1px solid #D5E3F5;font-size:15px}
+.mission li b{color:#1E6FD9;margin-right:6px}
+.link-out{display:block;margin:24px 20px 0;height:44px;line-height:44px;text-align:center;font-size:15px;color:#1E6FD9;border:1px solid #1E6FD9;border-radius:10px;text-decoration:none}
+.faq{margin-top:36px;padding:24px 20px;background:#F3F6FA}
+.faq h3{font-size:16px}
+.faq dt{font-size:14px;font-weight:700;margin-top:12px}
+.faq dd{font-size:13px;color:#46607F}
+.notice{padding:24px 20px;background:#F3F6FA;border-top:1px solid #E1E8F0}
+.notice h3{font-size:16px}
+.notice li{font-size:13px;color:#46607F;margin:6px 0 0 16px}
+.foot{padding:20px;font-size:12px;color:#8090A6;text-align:center}
+.floating{position:fixed;left:0;right:0;bottom:0;padding:12px 20px 20px;background:#FFFFFF;border-top:1px solid #E1E8F0}
+.floating a{display:block;height:52px;line-height:52px;border-radius:26px;background:#10233D;color:#FFFFFF;font-size:17px;font-weight:700;text-align:center;text-decoration:none}
+</style>
+</head>
+<body>
+<div class="header" id="header">모락페이</div>
+<section class="hero" id="hero">
+  <p class="period">2026.11.20 - 2026.12.31</p>
+  <h1>앱 설치하고 첫 결제하면<br>20% 돌려드려요</h1>
+  <div class="ben" id="benefit_cashback"><b>최대 10,000원</b><span>첫 결제 금액의 20% 캐시백 · 1인 1회</span></div>
+</section>
+<a class="btn" id="cta_top" href="../1_step/index.html">앱 설치하고 혜택 받기</a>
+<div class="phone" id="phone_img"><div></div></div>
+<section class="mission" id="mission_guide">
+  <h2>미션 3개만 하면 끝</h2>
+  <ul>
+    <li><b>미션 1</b>모락페이 앱 설치하기</li>
+    <li><b>미션 2</b>본인인증하고 카드 등록하기</li>
+    <li><b>미션 3</b>가맹점에서 5,000원 이상 첫 결제하기</li>
+  </ul>
+</section>
+<a class="link-out" id="cta_store_external" href="https://example.com/morakpay/stores" target="_blank">결제할 수 있는 가맹점 보기</a>
+<section class="faq" id="faq_block">
+  <h3>자주 묻는 질문</h3>
+  <dl>
+    <dt>캐시백은 언제 들어오나요?</dt><dd>첫 결제 다음 날 오후까지 모락페이 머니로 들어옵니다.</dd>
+    <dt>이미 앱을 쓰고 있어요.</dt><dd>이 이벤트는 모락페이를 처음 쓰는 분만 받을 수 있습니다.</dd>
+    <dt>결제를 취소하면 어떻게 되나요?</dt><dd>결제를 취소하면 캐시백도 함께 회수됩니다.</dd>
+  </dl>
+</section>
+<section class="notice" id="notice_block">
+  <h3>유의사항</h3>
+  <ul>
+    <li>이벤트 기간은 2026년 11월 20일부터 2026년 12월 31일까지입니다.</li>
+    <li>캐시백은 첫 결제 금액의 20%이며 최대 10,000원까지 드립니다.</li>
+    <li>휴대폰 본인인증과 카드 등록을 마친 회원만 받을 수 있습니다.</li>
+    <li>선물하기, 상품권 구매 결제는 첫 결제로 치지 않습니다.</li>
+  </ul>
+</section>
+<p class="foot" id="footer_note">BIBO 작동 시험용 합성 페이지 · 모락페이는 가상 브랜드입니다</p>
+<div class="floating" id="floating_area"><a id="cta_floating" href="../1_step/index.html">모락페이 앱 받기</a></div>
+</body>
+</html>

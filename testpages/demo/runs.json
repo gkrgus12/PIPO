@@ -1,0 +1,20 @@
+{
+ "1차 수정": {
+  "base": "v0",
+  "variant": "v1",
+  "run_id": "29612071-739f-4e80-a7e8-8c167dc657df",
+  "variant_run_id": "31f9caeb-6653-4b07-afe2-b3a0e89b4c49",
+  "experiment_id": "07c6031a-6963-46bc-80f1-5f1c8b45aa56",
+  "submit_base": 0.02,
+  "submit_variant": 0.05375
+ },
+ "2차 수정": {
+  "base": "v1",
+  "variant": "v2",
+  "run_id": "0000b8e2-e6b8-4e39-9203-54e3982f6474",
+  "variant_run_id": "82f5ba3c-bec7-4c7d-9f6a-6bcced5c38eb",
+  "experiment_id": "221cda89-1e0e-437b-9a49-c56859a1a76c",
+  "submit_base": 0.05375,
+  "submit_variant": 0.34
+ }
+}

@@ -1,0 +1,18 @@
+# 봇 추출 R1 설정 (미팅3_반영 2-1). 숫자는 설계 가정.
+age_sigma:                 # 범위 밖 가중치 exp(-d^2 / 2σ^2), d = 범위 경계까지 나이 차
+  value: 5
+  status: assumed
+  source: 보고/미팅3_반영.md 2-1
+spill_cap:                 # 뽑힌 봇 중 범위 밖 비중 상한
+  value: 0.2
+  status: assumed
+  source: 보고/미팅3_반영.md 2-1
+candidate_range_sigma:     # 후보는 범위 ± 이 값 × σ 안 (구현계획 4-1)
+  value: 3
+  status: assumed
+  source: 구현계획.md 4-1
+interest_tilt:             # INT 미채점이라 v0에서 읽지 않음
+  value: null
+  placeholder: {1: 1.0, 3: 1.5, 5: 3.0}
+  status: TBD
+  source: 보고/미팅3_반영.md 2-2

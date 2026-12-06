@@ -1,0 +1,34 @@
+{
+  "_notes": [
+    "사실만 기록. 등급(1~5)·점수·좋고 나쁨 판단 없음. 등급은 config/slot_rulebook_v1.csv가 정함.",
+    "24슬롯 엔진 검사용 합성 페이지(가상 브랜드 '모아마켓'). 손으로 적은 값. 엔진 규칙·임시값 결정이나 판정 근거로 쓰지 않음.",
+    "행사가 끝난 페이지: 마감까지 남은 시간이 0 (urgency_detail.remaining_hours = 0). 등급이 아니라 진행 불가(blocked) 상태라 시뮬레이션을 돌리지 않음. 엔진_패치노트.md D10.",
+    "뷰포트 1440x900 (PC)."
+  ],
+  "schema_version": "v1",
+  "page_id": "syn_s3_blocked",
+  "harness_version": "manual-v1",
+  "captured_at": "2026-12-03",
+  "mock_state": null,
+  "sources": [
+    {"index": 0, "kind": "folder", "ref": "synthetic/s3_blocked/0_landing", "sha256": null}
+  ],
+  "viewport": {"w": 1440, "h": 900, "device": "desktop"},
+  "page_height_px": 900,
+  "modal_checked": true,
+  "warnings": [],
+  "capture_status": "complete",
+  "elements": [
+    {"element_id": "hero", "order_idx": 0, "phase": "landing", "kind": "hero", "bbox": [0, 0, 1440, 280],
+     "text": "모아마켓 가을 쿠폰 이벤트", "text_chars": 14, "font_px": 40, "contrast": 12.0, "source": "manual"},
+    {"element_id": "deadline", "order_idx": 1, "phase": "landing", "kind": "info", "bbox": [360, 400, 720, 60],
+     "text": "이벤트가 종료되었습니다", "text_chars": 12, "font_px": 16, "contrast": 9.0, "source": "manual",
+     "urgency": "deadline",
+     "urgency_detail": {"deadline_text": "2026.11.30 종료", "deadline_at": "2026-11-30", "remaining": null,
+                        "remaining_hours": 0, "supply_total": null}},
+    {"element_id": "cta_coupon", "order_idx": 2, "phase": "landing", "kind": "cta", "bbox": [560, 600, 320, 56],
+     "interactive": true, "sticky": false, "label": "쿠폰 받기", "text": "쿠폰 받기", "text_chars": 5,
+     "font_px": 18, "font_weight": 400, "contrast": 7.5, "destination": "in_place", "context_switch": "same_tab",
+     "source": "manual"}
+  ]
+}

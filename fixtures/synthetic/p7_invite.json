@@ -1,0 +1,387 @@
+{
+  "_notes": [
+    "사실만 기록. 등급(1~5)·점수·좋고 나쁨 판단 없음. 등급은 config/element_rulebook_v1.csv가 정함.",
+    "작동 시험용 합성 페이지(가상 브랜드)의 정답지. 엔진 규칙·임시값 결정이나 V1 판정 근거로 쓰지 않음 (통합_구현계획.md 0-1 원칙 6).",
+    "측정: testpages/synthetic/ 를 python -m http.server 8031 (127.0.0.1)로 띄우고 Claude 내장 브라우저에서 장마다 염. 뷰포트 CSS 375x812, devicePixelRatio 2, 모바일 UA 에뮬레이션. 글꼴은 측정 PC의 Malgun Gothic(첫 후보)으로 그려짐: 다른 글꼴이면 줄바꿈이 달라져 높이·y가 바뀔 수 있음.",
+    "page_height_px = landing의 document.documentElement.scrollHeight (600px씩 끝까지 스크롤한 뒤 맨 위로 돌아와 측정).",
+    "bbox = [x, y_top, w, h] CSS px, getBoundingClientRect() + scrollY(=0), 반올림. landing은 landing 맨 위 기준, funnel은 그 장의 맨 위 기준. 측정 대상은 HTML id 노드(정답지 element_id = 그 id).",
+    "y_top_pct = bbox[1] / page_height_px, 소수 4자리 반올림. funnel 요소는 장이 달라 null (bbox는 있음).",
+    "sticky = 요소 또는 조상의 getComputedStyle position이 fixed/sticky. sticky 요소 bbox는 scrollY=0일 때 값(화면 위치와 같음). order_idx는 sticky를 landing 맨 뒤에 둠.",
+    "contrast = WCAG 2.x 대비비 (L1 + 0.05) / (L2 + 0.05), L1 >= L2. L = 0.2126 R + 0.7152 G + 0.0722 B, 각 채널 c = sRGB/255, c <= 0.04045 이면 c/12.92, 아니면 ((c + 0.055)/1.055)^2.4. 소수 2자리 반올림.",
+    "fg = 버튼(a·button) 노드의 getComputedStyle color, bg = 그 노드부터 조상으로 올라가며 처음 나오는 불투명 background-color(모두 단색, background-image 없음, opacity 1). font_px = 버튼 노드의 font-size.",
+    "text = 노드 innerText의 연속 공백을 하나로 줄인 것의 앞 80자, text_chars = 그 전체 길이. 여러 노드를 합친 요소는 '손으로 판단한 부분'에 적음. form·auth 요소는 text를 넣지 않음(select option 글이 섞임), 대신 fields.",
+    "fields = form 안 input·select (type=hidden·button 없음). name = name 속성, type = input type 또는 phone(tel)·address(우편번호·주소)·payment_card(카드 번호)·select·checkbox·radio, required = required 속성 유무, sensitive = 전화번호·주소·신분증·금융·생체 정보면 true.",
+    "destination 규칙(facesign 정답지와 같음): href가 sources 안 funnel 장을 가리키면 funnel_step_<그 장 index>, sources 밖 다른 문서·사이트면 external. 누르면 이동 없이 같은 장 안에서 JS onclick으로 처리되고, 바뀐 문구가 참여가 그 자리에서 끝났다고 말하는 버튼(쿠폰 발급 완료, 응모·설문 제출 완료, 링크 복사 완료)은 in_place. 같은 방식이라도 바뀐 문구가 '~ 화면(창)은 이 시험 페이지에 없어요'처럼 실제 다음 화면이 sources에 없다고 말하는 버튼은 가는 곳을 페이지에서 알 수 없어 unknown(문구로 추측하지 않음). external_url = 외부로 가는 버튼의 href 절대 URL, 그 밖은 null.",
+    "progress: 'n / m' 꼴 글자(1 / 4 단계, 미션 1 / 3, 0 / 3명)는 step, 'n%' 글자와 막대는 percent.",
+    "funnel 장의 '다음'·'제출' 버튼은 kind=button(엔진 cta가 아님), 그 장의 주 요소(form·auth·app_install·roulette·quiz·mission) 뒤에 둠.",
+    "요소로 넣지 않은 것: 각 장 맨 위 브랜드 막대(header, .top), 빈 결과 문구 자리(p.toast, p.done: 누르기 전 글 없음), funnel 장 맨 아래 '시험용 합성 페이지' 문구. landing 맨 아래 footer_note는 요소로 넣음.",
+    "funnel 2장: 휴대폰 로그인 → 초대 링크 공유(미션 0 / 3명).",
+    "손으로 판단: '친구 한 명당 2,000원, 최대 5만 원'은 type=max, amount_krw=2000(한 명 기준), cap_krw=50000. hero와 benefit_invite가 같은 혜택 사실(같은 type·금액·상한).",
+    "손으로 판단: s2_mission_invite는 '친구 3명 초대 미션' 문구라 kind=mission, 누를 노드가 없어 interactive=false. 공유·복사 버튼은 따로 kind=button."
+  ],
+  "schema_version": "v1",
+  "page_id": "syn_p7_invite",
+  "harness_version": "manual-v1",
+  "captured_at": "2026-11-29",
+  "mock_state": null,
+  "sources": [
+    {
+      "index": 0,
+      "kind": "folder",
+      "ref": "testpages/synthetic/p7_invite/0_landing",
+      "sha256": "0cc88cc5f1b62c2343013932a21aaa1ed66a5e56e8cc1126acab4adcf8d070fc"
+    },
+    {
+      "index": 1,
+      "kind": "folder",
+      "ref": "testpages/synthetic/p7_invite/1_step",
+      "sha256": "d7106059bb124844e7c211280a1d95c25db21115a8158b9b55080820b59adfb0"
+    },
+    {
+      "index": 2,
+      "kind": "folder",
+      "ref": "testpages/synthetic/p7_invite/2_step",
+      "sha256": "539af4eb609d3f079434806ef41d7a0edfb3facfb5ec1c496994cf359576e7de"
+    }
+  ],
+  "viewport": {
+    "w": 375,
+    "h": 812,
+    "device": "mobile"
+  },
+  "page_height_px": 1208,
+  "modal_checked": true,
+  "warnings": [],
+  "elements": [
+    {
+      "element_id": "hero",
+      "order_idx": 0,
+      "phase": "landing",
+      "kind": "hero",
+      "bbox": [
+        0,
+        52,
+        375,
+        440
+      ],
+      "y_top_pct": 0.043,
+      "sticky": false,
+      "interactive": false,
+      "text": "친구를 초대하면 둘 다 2,000원씩 친구 한 명당 2,000원, 최대 5만 원까지 받아요",
+      "text_chars": 50,
+      "benefit": {
+        "type": "max",
+        "amount_krw": 2000,
+        "rate_pct": null,
+        "cap_krw": 50000,
+        "text": "친구를 초대하면 둘 다 2,000원씩 / 친구 한 명당 2,000원, 최대 5만 원까지 받아요"
+      },
+      "urgency": "none",
+      "source": "dom",
+      "evidence": [
+        "section.hero: h1 '친구를 초대하면<br>둘 다 2,000원씩', p '친구 한 명당 2,000원, 최대 5만 원까지 받아요', div.ppl(원 2개 CSS 블록, aria-hidden)"
+      ]
+    },
+    {
+      "element_id": "cta_invite",
+      "order_idx": 1,
+      "phase": "landing",
+      "kind": "cta",
+      "bbox": [
+        20,
+        512,
+        335,
+        46
+      ],
+      "y_top_pct": 0.4238,
+      "sticky": false,
+      "interactive": true,
+      "label": "친구 초대하기",
+      "fg": "#FFFFFF",
+      "bg": "#7A3FE0",
+      "contrast": 5.81,
+      "font_px": 16,
+      "interaction": "tap",
+      "href": "../1_step/index.html",
+      "destination": "funnel_step_1",
+      "external_url": null,
+      "urgency": "none",
+      "source": "dom",
+      "evidence": [
+        "<a class=\"btn\" id=\"cta_invite\" href=\"../1_step/index.html\">친구 초대하기</a>",
+        "destination=funnel_step_1: href가 sources index 1"
+      ]
+    },
+    {
+      "element_id": "benefit_invite",
+      "order_idx": 2,
+      "phase": "landing",
+      "kind": "benefit",
+      "bbox": [
+        20,
+        586,
+        335,
+        164
+      ],
+      "y_top_pct": 0.4851,
+      "sticky": false,
+      "interactive": false,
+      "text": "친구 1명당 2,000원 · 최대 50,000원 초대한 나와 가입한 친구 모두 이음캐시 포인트로 받아요",
+      "text_chars": 57,
+      "benefit": {
+        "type": "max",
+        "amount_krw": 2000,
+        "rate_pct": null,
+        "cap_krw": 50000,
+        "text": "친구 1명당 2,000원 · 최대 50,000원"
+      },
+      "urgency": "none",
+      "source": "dom",
+      "evidence": [
+        "section.ben#benefit_invite: b '친구 1명당 2,000원 · 최대 50,000원' + span"
+      ]
+    },
+    {
+      "element_id": "reward_condition",
+      "order_idx": 3,
+      "phase": "landing",
+      "kind": "guide",
+      "bbox": [
+        0,
+        750,
+        375,
+        153
+      ],
+      "y_top_pct": 0.6209,
+      "sticky": false,
+      "interactive": false,
+      "text": "이럴 때 지급돼요 내 초대 링크로 친구가 이음캐시에 가입 친구가 가입 후 7일 안에 1만 원 이상 첫 송금 조건을 채운 다음 날 둘 다 2,00",
+      "text_chars": 85,
+      "urgency": "none",
+      "source": "dom",
+      "evidence": [
+        "section.cond#reward_condition: h2 '이럴 때 지급돼요' + ol li 3개"
+      ]
+    },
+    {
+      "element_id": "notice_block",
+      "order_idx": 4,
+      "phase": "landing",
+      "kind": "notice",
+      "bbox": [
+        0,
+        934,
+        375,
+        196
+      ],
+      "y_top_pct": 0.7732,
+      "sticky": false,
+      "interactive": false,
+      "text": "유의사항 초대 보상은 한 사람당 최대 25명, 50,000원까지 받을 수 있습니다. 같은 사람이 탈퇴 후 다시 가입하면 보상을 드리지 않습니다.",
+      "text_chars": 105,
+      "urgency": "none",
+      "source": "dom",
+      "evidence": [
+        "section.notice#notice_block: h3 '유의사항' + li 3개"
+      ]
+    },
+    {
+      "element_id": "footer_note",
+      "order_idx": 5,
+      "phase": "landing",
+      "kind": "text",
+      "bbox": [
+        0,
+        1130,
+        375,
+        78
+      ],
+      "y_top_pct": 0.9354,
+      "sticky": false,
+      "interactive": false,
+      "text": "BIBO 작동 시험용 합성 페이지 · 이음캐시는 가상 브랜드입니다",
+      "text_chars": 36,
+      "urgency": "none",
+      "source": "dom",
+      "evidence": [
+        "p.foot#footer_note"
+      ]
+    },
+    {
+      "element_id": "s1_login_form",
+      "order_idx": 6,
+      "phase": "funnel",
+      "kind": "auth",
+      "bbox": [
+        0,
+        134,
+        375,
+        194
+      ],
+      "y_top_pct": null,
+      "sticky": false,
+      "interactive": true,
+      "step_no": 1,
+      "interaction": "tap",
+      "fields": [
+        {
+          "name": "phone",
+          "type": "phone",
+          "required": true,
+          "sensitive": true
+        },
+        {
+          "name": "auth_code",
+          "type": "text",
+          "required": true,
+          "sensitive": false
+        }
+      ],
+      "urgency": "none",
+      "source": "dom",
+      "evidence": [
+        "1_step form#login_form: type=tel phone(required) + button '인증번호 받기', auth_code(required) '인증번호 6자리'",
+        "h1 '휴대폰 번호로 로그인' / p '초대 링크를 만들려면 로그인이 필요해요'"
+      ]
+    },
+    {
+      "element_id": "s1_btn_next",
+      "order_idx": 7,
+      "phase": "funnel",
+      "kind": "button",
+      "bbox": [
+        20,
+        356,
+        335,
+        52
+      ],
+      "y_top_pct": null,
+      "sticky": false,
+      "interactive": true,
+      "step_no": 1,
+      "label": "로그인",
+      "fg": "#FFFFFF",
+      "bg": "#7A3FE0",
+      "contrast": 5.81,
+      "font_px": 17,
+      "interaction": "tap",
+      "href": "../2_step/index.html",
+      "destination": "funnel_step_2",
+      "external_url": null,
+      "urgency": "none",
+      "source": "dom",
+      "evidence": [
+        "1_step a#btn_next href=\"../2_step/index.html\""
+      ]
+    },
+    {
+      "element_id": "s2_mission_invite",
+      "order_idx": 8,
+      "phase": "funnel",
+      "kind": "mission",
+      "bbox": [
+        20,
+        129,
+        335,
+        136
+      ],
+      "y_top_pct": null,
+      "sticky": false,
+      "interactive": false,
+      "step_no": 2,
+      "text": "친구 3명 초대 미션 0 / 3명 가입 · 친구가 첫 송금까지 마치면 지급돼요",
+      "text_chars": 43,
+      "progress": "step",
+      "urgency": "none",
+      "source": "dom",
+      "evidence": [
+        "2_step div.mis#mission_invite: b '친구 3명 초대 미션', 진행 막대(폭 0), p '0 / 3명 가입 · …' (안에 누를 수 있는 노드 없음)"
+      ]
+    },
+    {
+      "element_id": "s2_invite_link",
+      "order_idx": 9,
+      "phase": "funnel",
+      "kind": "info",
+      "bbox": [
+        20,
+        285,
+        335,
+        48
+      ],
+      "y_top_pct": null,
+      "sticky": false,
+      "interactive": false,
+      "step_no": 2,
+      "text": "https://example.com/ieum/i/ABCD1234",
+      "text_chars": 35,
+      "urgency": "none",
+      "source": "dom",
+      "evidence": [
+        "2_step div.link#invite_link (초대 링크 글자)"
+      ]
+    },
+    {
+      "element_id": "s2_btn_copy",
+      "order_idx": 10,
+      "phase": "funnel",
+      "kind": "button",
+      "bbox": [
+        20,
+        345,
+        335,
+        52
+      ],
+      "y_top_pct": null,
+      "sticky": false,
+      "interactive": true,
+      "step_no": 2,
+      "label": "초대 링크 복사",
+      "fg": "#FFFFFF",
+      "bg": "#7A3FE0",
+      "contrast": 5.81,
+      "font_px": 17,
+      "interaction": "tap",
+      "href": null,
+      "destination": "in_place",
+      "external_url": null,
+      "urgency": "none",
+      "source": "dom",
+      "evidence": [
+        "2_step <button type=\"button\" class=\"b b1\" id=\"btn_copy\" onclick=…>초대 링크 복사</button>",
+        "destination=in_place: href 없음. 누르면 이동 없이 같은 장 안에서 JS onclick이 p#done을 '링크를 복사했어요.'로 바꿈(링크 복사가 그 자리에서 끝남. 이 시험 페이지의 onclick은 문구만 바꾸고 클립보드에 쓰는 코드는 없음). 2_step이 sources의 마지막 장"
+      ]
+    },
+    {
+      "element_id": "s2_btn_share",
+      "order_idx": 11,
+      "phase": "funnel",
+      "kind": "button",
+      "bbox": [
+        20,
+        409,
+        335,
+        52
+      ],
+      "y_top_pct": null,
+      "sticky": false,
+      "interactive": true,
+      "step_no": 2,
+      "label": "메신저로 공유하기",
+      "fg": "#7A3FE0",
+      "bg": "#FFFFFF",
+      "contrast": 5.81,
+      "font_px": 17,
+      "interaction": "tap",
+      "href": null,
+      "destination": "unknown",
+      "external_url": null,
+      "urgency": "none",
+      "source": "dom",
+      "evidence": [
+        "2_step <button type=\"button\" class=\"b b2\" id=\"btn_share\" onclick=…>메신저로 공유하기</button> (배경 #FFFFFF, 테두리 1px #7A3FE0)",
+        "destination=unknown (in_place 아님): href 없음. 누르면 JS onclick이 p#done을 '공유 창은 이 시험 페이지에 없어요.'로 바꿈. 공유가 그 자리에서 끝난다는 문구가 아니고, 실제로 열려야 할 공유 창(메신저)이 sources에 없어 가는 곳을 페이지에서 알 수 없음"
+      ]
+    }
+  ]
+}

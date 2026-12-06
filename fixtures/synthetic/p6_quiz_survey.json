@@ -1,0 +1,374 @@
+{
+  "_notes": [
+    "사실만 기록. 등급(1~5)·점수·좋고 나쁨 판단 없음. 등급은 config/element_rulebook_v1.csv가 정함.",
+    "작동 시험용 합성 페이지(가상 브랜드)의 정답지. 엔진 규칙·임시값 결정이나 V1 판정 근거로 쓰지 않음 (통합_구현계획.md 0-1 원칙 6).",
+    "측정: testpages/synthetic/ 를 python -m http.server 8031 (127.0.0.1)로 띄우고 Claude 내장 브라우저에서 장마다 염. 뷰포트 CSS 375x812, devicePixelRatio 2, 모바일 UA 에뮬레이션. 글꼴은 측정 PC의 Malgun Gothic(첫 후보)으로 그려짐: 다른 글꼴이면 줄바꿈이 달라져 높이·y가 바뀔 수 있음.",
+    "page_height_px = landing의 document.documentElement.scrollHeight (600px씩 끝까지 스크롤한 뒤 맨 위로 돌아와 측정).",
+    "bbox = [x, y_top, w, h] CSS px, getBoundingClientRect() + scrollY(=0), 반올림. landing은 landing 맨 위 기준, funnel은 그 장의 맨 위 기준. 측정 대상은 HTML id 노드(정답지 element_id = 그 id).",
+    "y_top_pct = bbox[1] / page_height_px, 소수 4자리 반올림. funnel 요소는 장이 달라 null (bbox는 있음).",
+    "sticky = 요소 또는 조상의 getComputedStyle position이 fixed/sticky. sticky 요소 bbox는 scrollY=0일 때 값(화면 위치와 같음). order_idx는 sticky를 landing 맨 뒤에 둠.",
+    "contrast = WCAG 2.x 대비비 (L1 + 0.05) / (L2 + 0.05), L1 >= L2. L = 0.2126 R + 0.7152 G + 0.0722 B, 각 채널 c = sRGB/255, c <= 0.04045 이면 c/12.92, 아니면 ((c + 0.055)/1.055)^2.4. 소수 2자리 반올림.",
+    "fg = 버튼(a·button) 노드의 getComputedStyle color, bg = 그 노드부터 조상으로 올라가며 처음 나오는 불투명 background-color(모두 단색, background-image 없음, opacity 1). font_px = 버튼 노드의 font-size.",
+    "text = 노드 innerText의 연속 공백을 하나로 줄인 것의 앞 80자, text_chars = 그 전체 길이. 여러 노드를 합친 요소는 '손으로 판단한 부분'에 적음. form·auth 요소는 text를 넣지 않음(select option 글이 섞임), 대신 fields.",
+    "fields = form 안 input·select (type=hidden·button 없음). name = name 속성, type = input type 또는 phone(tel)·address(우편번호·주소)·payment_card(카드 번호)·select·checkbox·radio, required = required 속성 유무, sensitive = 전화번호·주소·신분증·금융·생체 정보면 true.",
+    "destination 규칙(facesign 정답지와 같음): href가 sources 안 funnel 장을 가리키면 funnel_step_<그 장 index>, sources 밖 다른 문서·사이트면 external. 누르면 이동 없이 같은 장 안에서 JS onclick으로 처리되고, 바뀐 문구가 참여가 그 자리에서 끝났다고 말하는 버튼(쿠폰 발급 완료, 응모·설문 제출 완료, 링크 복사 완료)은 in_place. 같은 방식이라도 바뀐 문구가 '~ 화면(창)은 이 시험 페이지에 없어요'처럼 실제 다음 화면이 sources에 없다고 말하는 버튼은 가는 곳을 페이지에서 알 수 없어 unknown(문구로 추측하지 않음). external_url = 외부로 가는 버튼의 href 절대 URL, 그 밖은 null.",
+    "progress: 'n / m' 꼴 글자(1 / 4 단계, 미션 1 / 3, 0 / 3명)는 step, 'n%' 글자와 막대는 percent.",
+    "funnel 장의 '다음'·'제출' 버튼은 kind=button(엔진 cta가 아님), 그 장의 주 요소(form·auth·app_install·roulette·quiz·mission) 뒤에 둠.",
+    "요소로 넣지 않은 것: 각 장 맨 위 브랜드 막대(header, .top), 빈 결과 문구 자리(p.toast, p.done: 누르기 전 글 없음), funnel 장 맨 아래 '시험용 합성 페이지' 문구. landing 맨 아래 footer_note는 요소로 넣음.",
+    "landing CTA 1개(cta_quiz)는 첫 화면 아래 끝에 걸침. 글자 #FFFFFF / 배경 #8FC5A6.",
+    "funnel 2장: 퀴즈 3문제(한 장) → 설문 + 휴대폰 번호.",
+    "손으로 판단: activity는 checkbox 4개(같은 name)를 field 하나로 셈. quiz radio 그룹도 그룹마다 field 하나."
+  ],
+  "schema_version": "v1",
+  "page_id": "syn_p6_quiz_survey",
+  "harness_version": "manual-v1",
+  "captured_at": "2026-11-29",
+  "mock_state": null,
+  "sources": [
+    {
+      "index": 0,
+      "kind": "folder",
+      "ref": "testpages/synthetic/p6_quiz_survey/0_landing",
+      "sha256": "17a8e8588e105f3068e0789c148c8b2475b89972102e2c65d9884ed549dbbd80"
+    },
+    {
+      "index": 1,
+      "kind": "folder",
+      "ref": "testpages/synthetic/p6_quiz_survey/1_step",
+      "sha256": "a22cb999b827b0f2d35552491eabf75b804c64886bfb2f171c71da7ccea43642"
+    },
+    {
+      "index": 2,
+      "kind": "folder",
+      "ref": "testpages/synthetic/p6_quiz_survey/2_step",
+      "sha256": "643efb822b9438f16268635623fcf05cb68aa469723b41a54d933ad130294d8c"
+    }
+  ],
+  "viewport": {
+    "w": 375,
+    "h": 812,
+    "device": "mobile"
+  },
+  "page_height_px": 1140,
+  "modal_checked": true,
+  "warnings": [],
+  "elements": [
+    {
+      "element_id": "hero",
+      "order_idx": 0,
+      "phase": "landing",
+      "kind": "hero",
+      "bbox": [
+        0,
+        52,
+        375,
+        380
+      ],
+      "y_top_pct": 0.0456,
+      "sticky": false,
+      "interactive": false,
+      "text": "겨울 생활 퀴즈 풀고 설문에 답해 주세요 퀴즈 3문제 + 설문 4문항, 3분이면 끝나요 ?",
+      "text_chars": 50,
+      "benefit": null,
+      "urgency": "none",
+      "source": "dom",
+      "evidence": [
+        "section.hero: h1 '겨울 생활 퀴즈 풀고<br>설문에 답해 주세요', p '퀴즈 3문제 + 설문 4문항, 3분이면 끝나요', div.q '?'(원 모양 CSS 블록 글자)"
+      ]
+    },
+    {
+      "element_id": "benefit_gift",
+      "order_idx": 1,
+      "phase": "landing",
+      "kind": "benefit",
+      "bbox": [
+        20,
+        456,
+        335,
+        138
+      ],
+      "y_top_pct": 0.4,
+      "sticky": false,
+      "interactive": false,
+      "text": "모바일 상품권 2,000원 설문을 끝까지 마친 분 모두에게 문자로 보내 드려요",
+      "text_chars": 43,
+      "benefit": {
+        "type": "fixed",
+        "amount_krw": 2000,
+        "rate_pct": null,
+        "cap_krw": null,
+        "text": "모바일 상품권 2,000원 / 설문을 끝까지 마친 분 모두에게 문자로 보내 드려요"
+      },
+      "urgency": "none",
+      "source": "dom",
+      "evidence": [
+        "section.ben#benefit_gift: b '모바일 상품권 2,000원' + span"
+      ]
+    },
+    {
+      "element_id": "intro_text",
+      "order_idx": 2,
+      "phase": "landing",
+      "kind": "text",
+      "bbox": [
+        0,
+        594,
+        375,
+        162
+      ],
+      "y_top_pct": 0.5211,
+      "sticky": false,
+      "interactive": false,
+      "text": "왜 이 설문을 하나요? 다솜리서치는 사람들이 겨울을 어떻게 보내는지 조사해 생활 보고서를 만듭니다. 답한 내용은 통계로만 쓰고 누가 답했는지는 ",
+      "text_chars": 94,
+      "urgency": "none",
+      "source": "dom",
+      "evidence": [
+        "section.intro#intro_text: h2 + p"
+      ]
+    },
+    {
+      "element_id": "cta_quiz",
+      "order_idx": 3,
+      "phase": "landing",
+      "kind": "cta",
+      "bbox": [
+        20,
+        780,
+        335,
+        50
+      ],
+      "y_top_pct": 0.6842,
+      "sticky": false,
+      "interactive": true,
+      "label": "퀴즈 풀러 가기",
+      "fg": "#FFFFFF",
+      "bg": "#8FC5A6",
+      "contrast": 1.96,
+      "font_px": 17,
+      "interaction": "tap",
+      "href": "../1_step/index.html",
+      "destination": "funnel_step_1",
+      "external_url": null,
+      "urgency": "none",
+      "source": "dom",
+      "evidence": [
+        "<a class=\"btn\" id=\"cta_quiz\" href=\"../1_step/index.html\">퀴즈 풀러 가기</a>",
+        "destination=funnel_step_1: href가 sources index 1",
+        "y 780~830: 첫 화면(812) 아래 끝에 18px 걸침"
+      ]
+    },
+    {
+      "element_id": "notice_block",
+      "order_idx": 4,
+      "phase": "landing",
+      "kind": "notice",
+      "bbox": [
+        0,
+        866,
+        375,
+        196
+      ],
+      "y_top_pct": 0.7596,
+      "sticky": false,
+      "interactive": false,
+      "text": "유의사항 참여 기간은 2026년 12월 10일까지입니다. 상품권은 설문을 마친 뒤 적은 휴대폰 번호로 7일 안에 보내 드립니다. 한 사람이 여러",
+      "text_chars": 103,
+      "urgency": "deadline",
+      "urgency_detail": {
+        "deadline_text": "참여 기간은 2026년 12월 10일까지입니다.",
+        "deadline_at": "2026-12-10",
+        "remaining": null
+      },
+      "source": "dom",
+      "evidence": [
+        "section.notice#notice_block: h3 '유의사항' + li 3개"
+      ]
+    },
+    {
+      "element_id": "footer_note",
+      "order_idx": 5,
+      "phase": "landing",
+      "kind": "text",
+      "bbox": [
+        0,
+        1062,
+        375,
+        78
+      ],
+      "y_top_pct": 0.9316,
+      "sticky": false,
+      "interactive": false,
+      "text": "BIBO 작동 시험용 합성 페이지 · 다솜리서치는 가상 브랜드입니다",
+      "text_chars": 37,
+      "urgency": "none",
+      "source": "dom",
+      "evidence": [
+        "p.foot#footer_note"
+      ]
+    },
+    {
+      "element_id": "s1_quiz",
+      "order_idx": 6,
+      "phase": "funnel",
+      "kind": "quiz",
+      "bbox": [
+        0,
+        100,
+        375,
+        621
+      ],
+      "y_top_pct": null,
+      "sticky": false,
+      "interactive": true,
+      "step_no": 1,
+      "text": "Q1. 실내 적정 겨울 난방 온도로 많이 권하는 범위는? 14~16도 18~20도 24~26도 Q2. 동파를 막으려면 수도꼭지를 어떻게 두나요?",
+      "text_chars": 149,
+      "interaction": "tap",
+      "progress": "percent",
+      "fields": [
+        {
+          "name": "q1",
+          "type": "radio",
+          "required": false,
+          "sensitive": false
+        },
+        {
+          "name": "q2",
+          "type": "radio",
+          "required": false,
+          "sensitive": false
+        },
+        {
+          "name": "q3",
+          "type": "radio",
+          "required": false,
+          "sensitive": false
+        }
+      ],
+      "urgency": "none",
+      "source": "dom",
+      "evidence": [
+        "1_step form.qz#quiz_form: h2 3개(Q1~Q3) + radio 그룹 q1(3개)·q2(2개)·q3(3개), required 속성 없음",
+        "progress=percent: div#progress 막대 50% + span '50%' [20,68,335,32]"
+      ]
+    },
+    {
+      "element_id": "s1_btn_next",
+      "order_idx": 7,
+      "phase": "funnel",
+      "kind": "button",
+      "bbox": [
+        20,
+        749,
+        335,
+        52
+      ],
+      "y_top_pct": null,
+      "sticky": false,
+      "interactive": true,
+      "step_no": 1,
+      "label": "다음 (설문)",
+      "fg": "#FFFFFF",
+      "bg": "#3A7D5C",
+      "contrast": 4.92,
+      "font_px": 17,
+      "interaction": "tap",
+      "href": "../2_step/index.html",
+      "destination": "funnel_step_2",
+      "external_url": null,
+      "urgency": "none",
+      "source": "dom",
+      "evidence": [
+        "1_step a#btn_next href=\"../2_step/index.html\""
+      ]
+    },
+    {
+      "element_id": "s2_survey_form",
+      "order_idx": 8,
+      "phase": "funnel",
+      "kind": "form",
+      "bbox": [
+        0,
+        100,
+        375,
+        531
+      ],
+      "y_top_pct": null,
+      "sticky": false,
+      "interactive": true,
+      "step_no": 2,
+      "interaction": "tap",
+      "progress": "percent",
+      "fields": [
+        {
+          "name": "age_band",
+          "type": "select",
+          "required": true,
+          "sensitive": false
+        },
+        {
+          "name": "heating",
+          "type": "select",
+          "required": true,
+          "sensitive": false
+        },
+        {
+          "name": "activity",
+          "type": "checkbox",
+          "required": false,
+          "sensitive": false
+        },
+        {
+          "name": "comment",
+          "type": "text",
+          "required": false,
+          "sensitive": false
+        },
+        {
+          "name": "phone",
+          "type": "phone",
+          "required": true,
+          "sensitive": true
+        }
+      ],
+      "urgency": "none",
+      "source": "dom",
+      "evidence": [
+        "2_step form#survey_form: select age_band '1. 연령대 *', select heating '2. 주로 쓰는 난방 방식 *', checkbox activity 4개 '3. … (선택, 여러 개)', input comment '4. … (선택)', type=tel phone '상품권 받을 휴대폰 번호 *'",
+        "progress=percent: 막대 100% + '100%'"
+      ]
+    },
+    {
+      "element_id": "s2_btn_submit",
+      "order_idx": 9,
+      "phase": "funnel",
+      "kind": "button",
+      "bbox": [
+        20,
+        659,
+        335,
+        52
+      ],
+      "y_top_pct": null,
+      "sticky": false,
+      "interactive": true,
+      "step_no": 2,
+      "label": "설문 제출하기",
+      "fg": "#FFFFFF",
+      "bg": "#3A7D5C",
+      "contrast": 4.92,
+      "font_px": 17,
+      "interaction": "tap",
+      "href": null,
+      "destination": "in_place",
+      "external_url": null,
+      "urgency": "none",
+      "source": "dom",
+      "evidence": [
+        "2_step <button type=\"button\" class=\"submit\" id=\"btn_submit\" onclick=…>설문 제출하기</button>",
+        "destination=in_place: href 없음. 누르면 이동 없이 같은 장 안에서 JS onclick이 p#done을 '참여해 주셔서 고마워요. 7일 안에 상품권을 보내 드려요.'로 바꿈(설문 제출이 그 자리에서 끝남). 2_step이 sources의 마지막 장"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>이음캐시 초대 링크 보내기</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif;color:#2B2140;background:#FFFFFF;line-height:1.5}
+.top{height:52px;display:flex;align-items:center;padding:0 20px;font-size:16px;font-weight:700;border-bottom:1px solid #ECE6F5}
+.title{padding:24px 20px 0}
+.title h1{font-size:22px}
+.mis{margin:20px 20px 0;padding:20px;border-radius:14px;background:#F3ECFF}
+.mis b{font-size:17px}
+.mis .bar{margin-top:10px;height:10px;border-radius:5px;background:#E2D6FA}
+.mis .bar i{display:block;width:0;height:10px}
+.mis p{font-size:14px;color:#5A4E70;margin-top:8px}
+.link{margin:20px 20px 0;height:48px;line-height:48px;padding:0 14px;border:1px dashed #7A3FE0;border-radius:8px;font-size:14px;color:#5A4E70}
+.b{display:block;margin:12px 20px 0;width:335px;height:52px;border:0;border-radius:26px;font-size:17px;font-weight:700;font-family:inherit}
+.b1{background:#7A3FE0;color:#FFFFFF}
+.b2{background:#FFFFFF;color:#7A3FE0;border:1px solid #7A3FE0}
+.done{margin:10px 20px 0;font-size:14px;color:#7A3FE0;min-height:21px}
+.foot{padding:28px 20px;font-size:12px;color:#8E86A0;text-align:center}
+</style>
+</head>
+<body>
+<div class="top">이음캐시</div>
+<div class="title"><h1>초대 링크를 친구에게 보내세요</h1></div>
+<div class="mis" id="mission_invite">
+  <b>친구 3명 초대 미션</b>
+  <div class="bar"><i></i></div>
+  <p>0 / 3명 가입 · 친구가 첫 송금까지 마치면 지급돼요</p>
+</div>
+<div class="link" id="invite_link">https://example.com/ieum/i/ABCD1234</div>
+<button type="button" class="b b1" id="btn_copy" onclick="document.getElementById('done').textContent='링크를 복사했어요.'">초대 링크 복사</button>
+<button type="button" class="b b2" id="btn_share" onclick="document.getElementById('done').textContent='공유 창은 이 시험 페이지에 없어요.'">메신저로 공유하기</button>
+<p class="done" id="done"></p>
+<p class="foot">BIBO 작동 시험용 합성 페이지 · 가상 브랜드</p>
+</body>
+</html>

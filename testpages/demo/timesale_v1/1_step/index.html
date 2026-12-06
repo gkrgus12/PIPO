@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>하늬마트 주문서</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif;color:#222222;background:#FFFFFF;line-height:1.5}
+.top{height:52px;display:flex;align-items:center;padding:0 16px;font-size:16px;font-weight:700;border-bottom:1px solid #EEEEEE}
+.title{padding:20px 16px 0}
+.title h1{font-size:22px}
+.item{margin:14px 16px 0;padding:14px;border-radius:10px;background:#F5F5F5;font-size:14px}
+form{padding:4px 16px 0}
+label{display:block;font-size:14px;font-weight:700;margin-top:16px}
+label .req{color:#D7263D}
+label.agree{display:flex;gap:8px;align-items:center;font-weight:400}
+label.agree input{width:20px;height:20px;margin:0}
+input,select{display:block;width:100%;height:48px;margin-top:6px;border:1px solid #DDDDDD;border-radius:8px;padding:0 12px;font-size:16px;font-family:inherit;background:#FFFFFF}
+.pay{display:block;margin:24px 16px 0;width:343px;height:54px;border:0;border-radius:10px;background:#D7263D;color:#FFFFFF;font-size:17px;font-weight:700;font-family:inherit}
+.done{margin:10px 16px 0;font-size:14px;color:#D7263D;min-height:21px}
+.foot{padding:28px 16px;font-size:12px;color:#888888;text-align:center}
+</style>
+</head>
+<body>
+<div class="top">주문서</div>
+<div class="title"><h1>배송 정보와 결제 수단</h1></div>
+<div class="item" id="order_item">타임세일 상품 1개 · 주문 금액은 상품을 고른 화면의 세일 가격</div>
+<form id="order_form" onsubmit="return false">
+  <label for="o_name">받는 분 <span class="req">*</span></label>
+  <input type="text" id="o_name" name="receiver" placeholder="" required>
+  <label for="o_phone">연락처 <span class="req">*</span></label>
+  <input type="tel" id="o_phone" name="phone" placeholder="" required>
+  <label for="o_birth">생년월일 <span class="req">*</span></label>
+  <input type="text" id="o_birth" name="birth" placeholder="예: 19990101" required>
+  <label for="o_email">이메일 (주문 안내용) <span class="req">*</span></label>
+  <input type="email" id="o_email" name="email" placeholder="" required>
+  <label for="o_zip">배송지 <span class="req">*</span></label>
+  <input type="text" id="o_zip" name="zipcode" placeholder="우편번호" required>
+  <input type="text" id="o_addr" name="address" placeholder="상세 주소" required>
+  <label for="o_memo">배송 메모 <span class="req">*</span></label>
+  <input type="text" id="o_memo" name="memo" placeholder="예: 문 앞에 놓아 주세요" required>
+  <label for="o_pay">결제 수단 <span class="req">*</span></label>
+  <select id="o_pay" name="pay_method" required><option>선택</option><option>신용·체크카드</option><option>계좌이체</option><option>휴대폰 결제</option></select>
+  <label class="agree"><input type="checkbox" id="o_agree_mkt" name="agree_marketing" required> 마케팅 정보 수신 동의 <span class="req">*</span></label>
+</form>
+<button type="button" class="pay" id="btn_pay" onclick="document.getElementById('done').textContent='결제 화면은 이 시연 페이지에 없어요.'">결제하기</button>
+<p class="done" id="done"></p>
+<p class="foot">BIBO 발표 시연용 합성 페이지 · 가상 브랜드</p>
+</body>
+</html>

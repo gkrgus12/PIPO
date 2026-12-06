@@ -1,0 +1,151 @@
+{
+  "_설명": "내부용 파일(bots_all.parquet)을 엔진 전달 형식(bibo_botpool_<버전>.parquet)으로 바꿀 때의 열 대응. 엔진 형식은 팀 확정 전이라 바뀔 수 있다. 바뀌면 이 파일만 고친다.",
+  "uuid": {
+    "source": "uuid",
+    "target": "persona_uuid",
+    "pattern": "^[0-9a-f]{32}$"
+  },
+  "profile": [
+    {
+      "source": "age",
+      "target": "age"
+    },
+    {
+      "source": "age_group",
+      "target": "age_group"
+    },
+    {
+      "source": "sex",
+      "target": "sex"
+    },
+    {
+      "source": "region",
+      "target": "province"
+    },
+    {
+      "source": "occupation",
+      "target": "occupation"
+    },
+    {
+      "source": "occupation_group",
+      "target": "occupation_group"
+    },
+    {
+      "source": "income_bracket",
+      "target": "income_bracket"
+    },
+    {
+      "source": "family_type",
+      "target": "family_type"
+    },
+    {
+      "source": "marital_status",
+      "target": "marital_status"
+    },
+    {
+      "source": "economic_status",
+      "target": "economic_status"
+    }
+  ],
+  "traits": [
+    {
+      "source": "t1_digital",
+      "target": "T1"
+    },
+    {
+      "source": "t2_reading",
+      "target": "T2"
+    },
+    {
+      "source": "t3_change",
+      "target": "T3"
+    },
+    {
+      "source": "t4_burden",
+      "target": "T4"
+    },
+    {
+      "source": "t5_impulse",
+      "target": "T5"
+    },
+    {
+      "source": "t6_benefit",
+      "target": "T6"
+    },
+    {
+      "source": "t7_privacy",
+      "target": "T7"
+    }
+  ],
+  "trait_range": {
+    "min": 1,
+    "max": 5
+  },
+  "status_suffix": "_status",
+  "status_values": {
+    "scored": "scored",
+    "unscored": "unscored"
+  },
+  "interest": {
+    "column_prefix": "INT_",
+    "status_column": "INT_status",
+    "topics": [
+      {
+        "name": "game",
+        "source": "int_game"
+      },
+      {
+        "name": "beauty",
+        "source": "int_beauty"
+      },
+      {
+        "name": "shopping",
+        "source": "int_shopping"
+      },
+      {
+        "name": "food",
+        "source": "int_food"
+      },
+      {
+        "name": "travel",
+        "source": "int_travel"
+      },
+      {
+        "name": "health",
+        "source": "int_health"
+      },
+      {
+        "name": "tech",
+        "source": "int_tech"
+      },
+      {
+        "name": "video",
+        "source": "int_video"
+      },
+      {
+        "name": "music",
+        "source": "int_music"
+      },
+      {
+        "name": "sports",
+        "source": "int_sports"
+      },
+      {
+        "name": "reading",
+        "source": "int_reading"
+      },
+      {
+        "name": "home",
+        "source": "int_home"
+      },
+      {
+        "name": "culture",
+        "source": "int_culture"
+      },
+      {
+        "name": "outdoor",
+        "source": "int_outdoor"
+      }
+    ]
+  }
+}

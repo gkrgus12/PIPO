@@ -1,0 +1,263 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="420" viewBox="0 0 1120 420" font-family="Arial, Helvetica, sans-serif" font-size="12">
+<rect width="1120" height="420" fill="#ffffff"/>
+<text x="16" y="22" font-size="15" font-weight="bold">E5 submit conversion (%) by T4 level x T5 level (base run)</text>
+<text x="16" y="42" fill="#555">rows: T4 (procedure-burden sensitivity) 1-5, columns: T5 (impulsivity) 1-5. small number = bots in cell, * = fewer than 30 bots</text>
+<text x="210" y="64" text-anchor="middle" font-weight="bold">light</text>
+<text x="98" y="82" text-anchor="middle" fill="#555">T5=1</text>
+<text x="154" y="82" text-anchor="middle" fill="#555">T5=2</text>
+<text x="210" y="82" text-anchor="middle" fill="#555">T5=3</text>
+<text x="266" y="82" text-anchor="middle" fill="#555">T5=4</text>
+<text x="322" y="82" text-anchor="middle" fill="#555">T5=5</text>
+<text x="64" y="122" text-anchor="end" fill="#555">T4=1</text>
+<rect x="70" y="90" width="56" height="56" fill="rgb(211,225,255)" stroke="#fff"/>
+<text x="98" y="116" text-anchor="middle" font-size="13">25.4</text>
+<text x="98" y="134" text-anchor="middle" font-size="10" fill="#444">n=993</text>
+<rect x="126" y="90" width="56" height="56" fill="rgb(185,208,255)" stroke="#fff"/>
+<text x="154" y="116" text-anchor="middle" font-size="13">40.8</text>
+<text x="154" y="134" text-anchor="middle" font-size="10" fill="#444">n=498</text>
+<rect x="182" y="90" width="56" height="56" fill="rgb(154,187,255)" stroke="#fff"/>
+<text x="210" y="116" text-anchor="middle" font-size="13">59.0</text>
+<text x="210" y="134" text-anchor="middle" font-size="10" fill="#444">n=324</text>
+<rect x="238" y="90" width="56" height="56" fill="rgb(135,175,255)" stroke="#fff"/>
+<text x="266" y="116" text-anchor="middle" font-size="13">70.6</text>
+<text x="266" y="134" text-anchor="middle" font-size="10" fill="#444">n=170</text>
+<rect x="294" y="90" width="56" height="56" fill="rgb(138,177,255)" stroke="#fff"/>
+<text x="322" y="116" text-anchor="middle" font-size="13">68.8</text>
+<text x="322" y="134" text-anchor="middle" font-size="10" fill="#444">n=48</text>
+<text x="64" y="178" text-anchor="end" fill="#555">T4=2</text>
+<rect x="70" y="146" width="56" height="56" fill="rgb(216,229,255)" stroke="#fff"/>
+<text x="98" y="172" text-anchor="middle" font-size="13">22.4</text>
+<text x="98" y="190" text-anchor="middle" font-size="10" fill="#444">n=523</text>
+<rect x="126" y="146" width="56" height="56" fill="rgb(194,214,255)" stroke="#fff"/>
+<text x="154" y="172" text-anchor="middle" font-size="13">35.4</text>
+<text x="154" y="190" text-anchor="middle" font-size="10" fill="#444">n=543</text>
+<rect x="182" y="146" width="56" height="56" fill="rgb(154,187,255)" stroke="#fff"/>
+<text x="210" y="172" text-anchor="middle" font-size="13">59.0</text>
+<text x="210" y="190" text-anchor="middle" font-size="10" fill="#444">n=458</text>
+<rect x="238" y="146" width="56" height="56" fill="rgb(128,170,255)" stroke="#fff"/>
+<text x="266" y="172" text-anchor="middle" font-size="13">74.2</text>
+<text x="266" y="190" text-anchor="middle" font-size="10" fill="#444">n=330</text>
+<rect x="294" y="146" width="56" height="56" fill="rgb(116,162,255)" stroke="#fff"/>
+<text x="322" y="172" text-anchor="middle" font-size="13">81.7</text>
+<text x="322" y="190" text-anchor="middle" font-size="10" fill="#444">n=175</text>
+<text x="64" y="234" text-anchor="end" fill="#555">T4=3</text>
+<rect x="70" y="202" width="56" height="56" fill="rgb(223,233,255)" stroke="#fff"/>
+<text x="98" y="228" text-anchor="middle" font-size="13">18.3</text>
+<text x="98" y="246" text-anchor="middle" font-size="10" fill="#444">n=311</text>
+<rect x="126" y="202" width="56" height="56" fill="rgb(196,215,255)" stroke="#fff"/>
+<text x="154" y="228" text-anchor="middle" font-size="13">34.5</text>
+<text x="154" y="246" text-anchor="middle" font-size="10" fill="#444">n=444</text>
+<rect x="182" y="202" width="56" height="56" fill="rgb(167,196,255)" stroke="#fff"/>
+<text x="210" y="228" text-anchor="middle" font-size="13">51.4</text>
+<text x="210" y="246" text-anchor="middle" font-size="10" fill="#444">n=484</text>
+<rect x="238" y="202" width="56" height="56" fill="rgb(130,171,255)" stroke="#fff"/>
+<text x="266" y="228" text-anchor="middle" font-size="13">73.4</text>
+<text x="266" y="246" text-anchor="middle" font-size="10" fill="#444">n=425</text>
+<rect x="294" y="202" width="56" height="56" fill="rgb(132,173,255)" stroke="#fff"/>
+<text x="322" y="228" text-anchor="middle" font-size="13">72.1</text>
+<text x="322" y="246" text-anchor="middle" font-size="10" fill="#444">n=294</text>
+<text x="64" y="290" text-anchor="end" fill="#555">T4=4</text>
+<rect x="70" y="258" width="56" height="56" fill="rgb(208,223,255)" stroke="#fff"/>
+<text x="98" y="284" text-anchor="middle" font-size="13">27.6</text>
+<text x="98" y="302" text-anchor="middle" font-size="10" fill="#444">n=156</text>
+<rect x="126" y="258" width="56" height="56" fill="rgb(185,208,255)" stroke="#fff"/>
+<text x="154" y="284" text-anchor="middle" font-size="13">41.0</text>
+<text x="154" y="302" text-anchor="middle" font-size="10" fill="#444">n=317</text>
+<rect x="182" y="258" width="56" height="56" fill="rgb(164,194,255)" stroke="#fff"/>
+<text x="210" y="284" text-anchor="middle" font-size="13">53.3</text>
+<text x="210" y="302" text-anchor="middle" font-size="10" fill="#444">n=463</text>
+<rect x="238" y="258" width="56" height="56" fill="rgb(141,179,255)" stroke="#fff"/>
+<text x="266" y="284" text-anchor="middle" font-size="13">66.5</text>
+<text x="266" y="302" text-anchor="middle" font-size="10" fill="#444">n=496</text>
+<rect x="294" y="258" width="56" height="56" fill="rgb(128,170,255)" stroke="#fff"/>
+<text x="322" y="284" text-anchor="middle" font-size="13">74.3</text>
+<text x="322" y="302" text-anchor="middle" font-size="10" fill="#444">n=513</text>
+<text x="64" y="346" text-anchor="end" fill="#555">T4=5</text>
+<rect x="70" y="314" width="56" height="56" fill="rgb(232,239,255)" stroke="#fff"/>
+<text x="98" y="340" text-anchor="middle" font-size="13">13.1</text>
+<text x="98" y="358" text-anchor="middle" font-size="10" fill="#444">n=61</text>
+<rect x="126" y="314" width="56" height="56" fill="rgb(209,224,255)" stroke="#fff"/>
+<text x="154" y="340" text-anchor="middle" font-size="13">26.8</text>
+<text x="154" y="358" text-anchor="middle" font-size="10" fill="#444">n=157</text>
+<rect x="182" y="314" width="56" height="56" fill="rgb(180,205,255)" stroke="#fff"/>
+<text x="210" y="340" text-anchor="middle" font-size="13">44.1</text>
+<text x="210" y="358" text-anchor="middle" font-size="10" fill="#444">n=270</text>
+<rect x="238" y="314" width="56" height="56" fill="rgb(162,193,255)" stroke="#fff"/>
+<text x="266" y="340" text-anchor="middle" font-size="13">54.4</text>
+<text x="266" y="358" text-anchor="middle" font-size="10" fill="#444">n=487</text>
+<rect x="294" y="314" width="56" height="56" fill="rgb(154,187,255)" stroke="#fff"/>
+<text x="322" y="340" text-anchor="middle" font-size="13">59.0</text>
+<text x="322" y="358" text-anchor="middle" font-size="10" fill="#444">n=1060</text>
+<text x="560" y="64" text-anchor="middle" font-weight="bold">mid</text>
+<text x="448" y="82" text-anchor="middle" fill="#555">T5=1</text>
+<text x="504" y="82" text-anchor="middle" fill="#555">T5=2</text>
+<text x="560" y="82" text-anchor="middle" fill="#555">T5=3</text>
+<text x="616" y="82" text-anchor="middle" fill="#555">T5=4</text>
+<text x="672" y="82" text-anchor="middle" fill="#555">T5=5</text>
+<text x="414" y="122" text-anchor="end" fill="#555">T4=1</text>
+<rect x="420" y="90" width="56" height="56" fill="rgb(251,252,255)" stroke="#fff"/>
+<text x="448" y="116" text-anchor="middle" font-size="13">2.3</text>
+<text x="448" y="134" text-anchor="middle" font-size="10" fill="#444">n=993</text>
+<rect x="476" y="90" width="56" height="56" fill="rgb(245,248,255)" stroke="#fff"/>
+<text x="504" y="116" text-anchor="middle" font-size="13">5.4</text>
+<text x="504" y="134" text-anchor="middle" font-size="10" fill="#444">n=498</text>
+<rect x="532" y="90" width="56" height="56" fill="rgb(228,237,255)" stroke="#fff"/>
+<text x="560" y="116" text-anchor="middle" font-size="13">15.4</text>
+<text x="560" y="134" text-anchor="middle" font-size="10" fill="#444">n=324</text>
+<rect x="588" y="90" width="56" height="56" fill="rgb(206,222,255)" stroke="#fff"/>
+<text x="616" y="116" text-anchor="middle" font-size="13">28.2</text>
+<text x="616" y="134" text-anchor="middle" font-size="10" fill="#444">n=170</text>
+<rect x="644" y="90" width="56" height="56" fill="rgb(208,223,255)" stroke="#fff"/>
+<text x="672" y="116" text-anchor="middle" font-size="13">27.1</text>
+<text x="672" y="134" text-anchor="middle" font-size="10" fill="#444">n=48</text>
+<text x="414" y="178" text-anchor="end" fill="#555">T4=2</text>
+<rect x="420" y="146" width="56" height="56" fill="rgb(253,253,255)" stroke="#fff"/>
+<text x="448" y="172" text-anchor="middle" font-size="13">0.8</text>
+<text x="448" y="190" text-anchor="middle" font-size="10" fill="#444">n=523</text>
+<rect x="476" y="146" width="56" height="56" fill="rgb(252,253,255)" stroke="#fff"/>
+<text x="504" y="172" text-anchor="middle" font-size="13">1.7</text>
+<text x="504" y="190" text-anchor="middle" font-size="10" fill="#444">n=543</text>
+<rect x="532" y="146" width="56" height="56" fill="rgb(247,249,255)" stroke="#fff"/>
+<text x="560" y="172" text-anchor="middle" font-size="13">4.6</text>
+<text x="560" y="190" text-anchor="middle" font-size="10" fill="#444">n=458</text>
+<rect x="588" y="146" width="56" height="56" fill="rgb(241,245,255)" stroke="#fff"/>
+<text x="616" y="172" text-anchor="middle" font-size="13">8.2</text>
+<text x="616" y="190" text-anchor="middle" font-size="10" fill="#444">n=330</text>
+<rect x="644" y="146" width="56" height="56" fill="rgb(240,245,255)" stroke="#fff"/>
+<text x="672" y="172" text-anchor="middle" font-size="13">8.6</text>
+<text x="672" y="190" text-anchor="middle" font-size="10" fill="#444">n=175</text>
+<text x="414" y="234" text-anchor="end" fill="#555">T4=3</text>
+<rect x="420" y="202" width="56" height="56" fill="rgb(255,255,255)" stroke="#fff"/>
+<text x="448" y="228" text-anchor="middle" font-size="13">0.0</text>
+<text x="448" y="246" text-anchor="middle" font-size="10" fill="#444">n=311</text>
+<rect x="476" y="202" width="56" height="56" fill="rgb(255,255,255)" stroke="#fff"/>
+<text x="504" y="228" text-anchor="middle" font-size="13">0.0</text>
+<text x="504" y="246" text-anchor="middle" font-size="10" fill="#444">n=444</text>
+<rect x="532" y="202" width="56" height="56" fill="rgb(255,255,255)" stroke="#fff"/>
+<text x="560" y="228" text-anchor="middle" font-size="13">0.0</text>
+<text x="560" y="246" text-anchor="middle" font-size="10" fill="#444">n=484</text>
+<rect x="588" y="202" width="56" height="56" fill="rgb(255,255,255)" stroke="#fff"/>
+<text x="616" y="228" text-anchor="middle" font-size="13">0.0</text>
+<text x="616" y="246" text-anchor="middle" font-size="10" fill="#444">n=425</text>
+<rect x="644" y="202" width="56" height="56" fill="rgb(255,255,255)" stroke="#fff"/>
+<text x="672" y="228" text-anchor="middle" font-size="13">0.0</text>
+<text x="672" y="246" text-anchor="middle" font-size="10" fill="#444">n=294</text>
+<text x="414" y="290" text-anchor="end" fill="#555">T4=4</text>
+<rect x="420" y="258" width="56" height="56" fill="rgb(255,255,255)" stroke="#fff"/>
+<text x="448" y="284" text-anchor="middle" font-size="13">0.0</text>
+<text x="448" y="302" text-anchor="middle" font-size="10" fill="#444">n=156</text>
+<rect x="476" y="258" width="56" height="56" fill="rgb(255,255,255)" stroke="#fff"/>
+<text x="504" y="284" text-anchor="middle" font-size="13">0.0</text>
+<text x="504" y="302" text-anchor="middle" font-size="10" fill="#444">n=317</text>
+<rect x="532" y="258" width="56" height="56" fill="rgb(255,255,255)" stroke="#fff"/>
+<text x="560" y="284" text-anchor="middle" font-size="13">0.0</text>
+<text x="560" y="302" text-anchor="middle" font-size="10" fill="#444">n=463</text>
+<rect x="588" y="258" width="56" height="56" fill="rgb(255,255,255)" stroke="#fff"/>
+<text x="616" y="284" text-anchor="middle" font-size="13">0.0</text>
+<text x="616" y="302" text-anchor="middle" font-size="10" fill="#444">n=496</text>
+<rect x="644" y="258" width="56" height="56" fill="rgb(255,255,255)" stroke="#fff"/>
+<text x="672" y="284" text-anchor="middle" font-size="13">0.0</text>
+<text x="672" y="302" text-anchor="middle" font-size="10" fill="#444">n=513</text>
+<text x="414" y="346" text-anchor="end" fill="#555">T4=5</text>
+<rect x="420" y="314" width="56" height="56" fill="rgb(255,255,255)" stroke="#fff"/>
+<text x="448" y="340" text-anchor="middle" font-size="13">0.0</text>
+<text x="448" y="358" text-anchor="middle" font-size="10" fill="#444">n=61</text>
+<rect x="476" y="314" width="56" height="56" fill="rgb(255,255,255)" stroke="#fff"/>
+<text x="504" y="340" text-anchor="middle" font-size="13">0.0</text>
+<text x="504" y="358" text-anchor="middle" font-size="10" fill="#444">n=157</text>
+<rect x="532" y="314" width="56" height="56" fill="rgb(255,255,255)" stroke="#fff"/>
+<text x="560" y="340" text-anchor="middle" font-size="13">0.0</text>
+<text x="560" y="358" text-anchor="middle" font-size="10" fill="#444">n=270</text>
+<rect x="588" y="314" width="56" height="56" fill="rgb(255,255,255)" stroke="#fff"/>
+<text x="616" y="340" text-anchor="middle" font-size="13">0.0</text>
+<text x="616" y="358" text-anchor="middle" font-size="10" fill="#444">n=487</text>
+<rect x="644" y="314" width="56" height="56" fill="rgb(255,255,255)" stroke="#fff"/>
+<text x="672" y="340" text-anchor="middle" font-size="13">0.0</text>
+<text x="672" y="358" text-anchor="middle" font-size="10" fill="#444">n=1060</text>
+<text x="910" y="64" text-anchor="middle" font-weight="bold">heavy</text>
+<text x="798" y="82" text-anchor="middle" fill="#555">T5=1</text>
+<text x="854" y="82" text-anchor="middle" fill="#555">T5=2</text>
+<text x="910" y="82" text-anchor="middle" fill="#555">T5=3</text>
+<text x="966" y="82" text-anchor="middle" fill="#555">T5=4</text>
+<text x="1022" y="82" text-anchor="middle" fill="#555">T5=5</text>
+<text x="764" y="122" text-anchor="end" fill="#555">T4=1</text>
+<rect x="770" y="90" width="56" height="56" fill="rgb(255,255,255)" stroke="#fff"/>
+<text x="798" y="116" text-anchor="middle" font-size="13">0.0</text>
+<text x="798" y="134" text-anchor="middle" font-size="10" fill="#444">n=993</text>
+<rect x="826" y="90" width="56" height="56" fill="rgb(255,255,255)" stroke="#fff"/>
+<text x="854" y="116" text-anchor="middle" font-size="13">0.0</text>
+<text x="854" y="134" text-anchor="middle" font-size="10" fill="#444">n=498</text>
+<rect x="882" y="90" width="56" height="56" fill="rgb(255,255,255)" stroke="#fff"/>
+<text x="910" y="116" text-anchor="middle" font-size="13">0.0</text>
+<text x="910" y="134" text-anchor="middle" font-size="10" fill="#444">n=324</text>
+<rect x="938" y="90" width="56" height="56" fill="rgb(255,255,255)" stroke="#fff"/>
+<text x="966" y="116" text-anchor="middle" font-size="13">0.0</text>
+<text x="966" y="134" text-anchor="middle" font-size="10" fill="#444">n=170</text>
+<rect x="994" y="90" width="56" height="56" fill="rgb(255,255,255)" stroke="#fff"/>
+<text x="1022" y="116" text-anchor="middle" font-size="13">0.0</text>
+<text x="1022" y="134" text-anchor="middle" font-size="10" fill="#444">n=48</text>
+<text x="764" y="178" text-anchor="end" fill="#555">T4=2</text>
+<rect x="770" y="146" width="56" height="56" fill="rgb(255,255,255)" stroke="#fff"/>
+<text x="798" y="172" text-anchor="middle" font-size="13">0.0</text>
+<text x="798" y="190" text-anchor="middle" font-size="10" fill="#444">n=523</text>
+<rect x="826" y="146" width="56" height="56" fill="rgb(255,255,255)" stroke="#fff"/>
+<text x="854" y="172" text-anchor="middle" font-size="13">0.0</text>
+<text x="854" y="190" text-anchor="middle" font-size="10" fill="#444">n=543</text>
+<rect x="882" y="146" width="56" height="56" fill="rgb(255,255,255)" stroke="#fff"/>
+<text x="910" y="172" text-anchor="middle" font-size="13">0.0</text>
+<text x="910" y="190" text-anchor="middle" font-size="10" fill="#444">n=458</text>
+<rect x="938" y="146" width="56" height="56" fill="rgb(255,255,255)" stroke="#fff"/>
+<text x="966" y="172" text-anchor="middle" font-size="13">0.0</text>
+<text x="966" y="190" text-anchor="middle" font-size="10" fill="#444">n=330</text>
+<rect x="994" y="146" width="56" height="56" fill="rgb(255,255,255)" stroke="#fff"/>
+<text x="1022" y="172" text-anchor="middle" font-size="13">0.0</text>
+<text x="1022" y="190" text-anchor="middle" font-size="10" fill="#444">n=175</text>
+<text x="764" y="234" text-anchor="end" fill="#555">T4=3</text>
+<rect x="770" y="202" width="56" height="56" fill="rgb(255,255,255)" stroke="#fff"/>
+<text x="798" y="228" text-anchor="middle" font-size="13">0.0</text>
+<text x="798" y="246" text-anchor="middle" font-size="10" fill="#444">n=311</text>
+<rect x="826" y="202" width="56" height="56" fill="rgb(255,255,255)" stroke="#fff"/>
+<text x="854" y="228" text-anchor="middle" font-size="13">0.0</text>
+<text x="854" y="246" text-anchor="middle" font-size="10" fill="#444">n=444</text>
+<rect x="882" y="202" width="56" height="56" fill="rgb(255,255,255)" stroke="#fff"/>
+<text x="910" y="228" text-anchor="middle" font-size="13">0.0</text>
+<text x="910" y="246" text-anchor="middle" font-size="10" fill="#444">n=484</text>
+<rect x="938" y="202" width="56" height="56" fill="rgb(255,255,255)" stroke="#fff"/>
+<text x="966" y="228" text-anchor="middle" font-size="13">0.0</text>
+<text x="966" y="246" text-anchor="middle" font-size="10" fill="#444">n=425</text>
+<rect x="994" y="202" width="56" height="56" fill="rgb(255,255,255)" stroke="#fff"/>
+<text x="1022" y="228" text-anchor="middle" font-size="13">0.0</text>
+<text x="1022" y="246" text-anchor="middle" font-size="10" fill="#444">n=294</text>
+<text x="764" y="290" text-anchor="end" fill="#555">T4=4</text>
+<rect x="770" y="258" width="56" height="56" fill="rgb(255,255,255)" stroke="#fff"/>
+<text x="798" y="284" text-anchor="middle" font-size="13">0.0</text>
+<text x="798" y="302" text-anchor="middle" font-size="10" fill="#444">n=156</text>
+<rect x="826" y="258" width="56" height="56" fill="rgb(255,255,255)" stroke="#fff"/>
+<text x="854" y="284" text-anchor="middle" font-size="13">0.0</text>
+<text x="854" y="302" text-anchor="middle" font-size="10" fill="#444">n=317</text>
+<rect x="882" y="258" width="56" height="56" fill="rgb(255,255,255)" stroke="#fff"/>
+<text x="910" y="284" text-anchor="middle" font-size="13">0.0</text>
+<text x="910" y="302" text-anchor="middle" font-size="10" fill="#444">n=463</text>
+<rect x="938" y="258" width="56" height="56" fill="rgb(255,255,255)" stroke="#fff"/>
+<text x="966" y="284" text-anchor="middle" font-size="13">0.0</text>
+<text x="966" y="302" text-anchor="middle" font-size="10" fill="#444">n=496</text>
+<rect x="994" y="258" width="56" height="56" fill="rgb(255,255,255)" stroke="#fff"/>
+<text x="1022" y="284" text-anchor="middle" font-size="13">0.0</text>
+<text x="1022" y="302" text-anchor="middle" font-size="10" fill="#444">n=513</text>
+<text x="764" y="346" text-anchor="end" fill="#555">T4=5</text>
+<rect x="770" y="314" width="56" height="56" fill="rgb(255,255,255)" stroke="#fff"/>
+<text x="798" y="340" text-anchor="middle" font-size="13">0.0</text>
+<text x="798" y="358" text-anchor="middle" font-size="10" fill="#444">n=61</text>
+<rect x="826" y="314" width="56" height="56" fill="rgb(255,255,255)" stroke="#fff"/>
+<text x="854" y="340" text-anchor="middle" font-size="13">0.0</text>
+<text x="854" y="358" text-anchor="middle" font-size="10" fill="#444">n=157</text>
+<rect x="882" y="314" width="56" height="56" fill="rgb(255,255,255)" stroke="#fff"/>
+<text x="910" y="340" text-anchor="middle" font-size="13">0.0</text>
+<text x="910" y="358" text-anchor="middle" font-size="10" fill="#444">n=270</text>
+<rect x="938" y="314" width="56" height="56" fill="rgb(255,255,255)" stroke="#fff"/>
+<text x="966" y="340" text-anchor="middle" font-size="13">0.0</text>
+<text x="966" y="358" text-anchor="middle" font-size="10" fill="#444">n=487</text>
+<rect x="994" y="314" width="56" height="56" fill="rgb(255,255,255)" stroke="#fff"/>
+<text x="1022" y="340" text-anchor="middle" font-size="13">0.0</text>
+<text x="1022" y="358" text-anchor="middle" font-size="10" fill="#444">n=1060</text>
+</svg>

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>온새미몰 회원가입 1/4 약관 동의</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif;color:#2A2420;background:#FFFFFF;line-height:1.5}
+.top{height:56px;display:flex;align-items:center;padding:0 20px;font-size:16px;font-weight:700;border-bottom:1px solid #EEEEEE}
+.prog{padding:16px 20px 0;font-size:14px;color:#B5532A;font-weight:700}
+.title{padding:8px 20px 0}
+.title h1{font-size:22px}
+.terms{margin:16px 20px 0;height:180px;overflow-y:scroll;padding:14px;border:1px solid #DDD5CC;border-radius:8px;font-size:13px;color:#6B615A}
+form{padding:8px 20px 0}
+.chk{display:flex;align-items:center;gap:10px;height:44px;font-size:15px;border-bottom:1px solid #F1EAE2}
+.chk input{width:20px;height:20px}
+.chk.all{font-weight:700}
+.next{display:block;margin:28px 20px 0;width:335px;height:52px;line-height:52px;border-radius:12px;background:#B5532A;color:#FFFFFF;font-size:17px;font-weight:700;text-align:center;text-decoration:none}
+.foot{padding:28px 20px;font-size:12px;color:#888888;text-align:center}
+</style>
+</head>
+<body>
+<div class="top">회원가입</div>
+<p class="prog" id="progress">1 / 4 단계</p>
+<div class="title"><h1>약관에 동의해 주세요</h1></div>
+<div class="terms" id="terms_text">
+제1조(목적) 이 약관은 온새미몰(이하 회사)이 제공하는 온라인 쇼핑 서비스의 이용 조건과 절차, 회사와 회원의 권리·의무를 정합니다.
+제2조(회원 가입) 회원이 되려는 사람은 회사가 정한 양식에 따라 정보를 적고 이 약관에 동의하여 가입을 신청합니다. 회사는 본인인증을 마친 신청에 대해 가입을 승낙합니다.
+제3조(개인정보) 회사는 가입과 주문 처리를 위해 필요한 최소한의 개인정보를 수집하며, 수집 목적이 끝나면 지체 없이 파기합니다.
+제4조(적립금) 적립금은 회사가 정한 기준에 따라 지급하며, 유효기간이 지나면 자동으로 사라집니다.
+제5조(탈퇴) 회원은 언제든지 탈퇴를 요청할 수 있으며 회사는 즉시 처리합니다. 탈퇴 시 남은 적립금은 사라집니다.
+</div>
+<form id="terms_form" onsubmit="return false">
+  <label class="chk all"><input type="checkbox" id="agree_all">전체 동의</label>
+  <label class="chk"><input type="checkbox" name="agree_service" required>[필수] 이용약관 동의</label>
+  <label class="chk"><input type="checkbox" name="agree_privacy" required>[필수] 개인정보 수집·이용 동의</label>
+  <label class="chk"><input type="checkbox" name="agree_age" required>[필수] 만 14세 이상입니다</label>
+  <label class="chk"><input type="checkbox" name="agree_marketing">[선택] 마케팅 정보 수신 동의</label>
+</form>
+<a class="next" id="btn_next" href="../2_step/index.html">동의하고 다음</a>
+<p class="foot">BIBO 작동 시험용 합성 페이지 · 가상 브랜드</p>
+</body>
+</html>

@@ -1,0 +1,42 @@
+rule_id,grade_id,pattern,grade,rationale
+E-CTA-01,cta_ident,kind in cta|form & interactive=true & contrast>=7 & bbox_h>=48,5,설계 가정: 대비 7 이상(WCAG AAA)이고 높이 48px 이상이면 가장 잘 찾음
+E-CTA-02,cta_ident,kind in cta|form & interactive=true & contrast>=4.5 & bbox_h>=44,4,설계 가정: 대비 4.5 이상(WCAG AA)이고 높이 44px 이상(터치 권장 크기)
+E-CTA-03,cta_ident,kind in cta|form & interactive=true & contrast>=4.5,3,설계 가정: 대비는 충분하지만 버튼이 작음
+E-CTA-04,cta_ident,kind in cta|form & interactive=true & contrast>=3 & bbox_h>=44,3,설계 가정: 대비는 낮지만 버튼이 큼
+E-CTA-05,cta_ident,kind in cta|form & interactive=true & contrast>=3,2,설계 가정: 대비가 낮고 버튼이 작음
+E-CTA-06,cta_ident,kind in cta|form & interactive=true & contrast<3,1,설계 가정: 대비 3 미만은 배경과 구분이 어려움
+E-CTA-07,cta_ident,kind in cta|form & interactive=true,3,설계 가정: 대비·크기 사실이 없으면 중간 등급. CTA·입력 폼만 조작 판정(펼치기·브랜드 목록 같은 탭 요소는 v0에서 제외)
+E-BEN-01,benefit,benefit.amount_krw>=50000,5,설계 가정: 5만 원 이상
+E-BEN-02,benefit,benefit.rate_pct>=50,5,설계 가정: 50% 이상
+E-BEN-03,benefit,benefit.amount_krw>=10000,4,설계 가정: 1만 원 이상
+E-BEN-04,benefit,benefit.rate_pct>=30,4,설계 가정: 30% 이상
+E-BEN-05,benefit,benefit.amount_krw>=3000,3,설계 가정: 3천 원 이상
+E-BEN-06,benefit,benefit.rate_pct>=15,3,설계 가정: 15% 이상
+E-BEN-07,benefit,benefit.amount_krw>=1000,2,설계 가정: 1천 원 이상
+E-BEN-08,benefit,benefit.rate_pct>=5,2,설계 가정: 5% 이상
+E-BEN-09,benefit,benefit.amount_krw>0,1,설계 가정: 1천 원 미만
+E-BEN-10,benefit,benefit.rate_pct>0,1,설계 가정: 5% 미만
+E-BEN-11,benefit,kind=benefit,1,설계 가정: 금액·비율이 없는 혜택 문구는 명확성이 낮음
+E-BEN-ADJ-01,benefit,benefit.type in max|lottery,-1,설계 가정: '최대'·추첨은 기대값이 작아 한 등급 낮춤 (1-3 Q6)
+E-UNF-01,unfamiliar,kind=app_install,5,설계 가정: 앱 설치 요구는 가장 낯선 참여 방식
+E-UNF-02,unfamiliar,kind=mission,4,설계 가정: 미션형 참여
+E-UNF-03,unfamiliar,kind=roulette,3,설계 가정: 룰렛
+E-UNF-04,unfamiliar,kind=quiz,3,설계 가정: 퀴즈
+E-URG-01,urgency,urgency=countdown,5,설계 가정: 남은 시간 타이머
+E-URG-02,urgency,urgency=deadline,4,설계 가정: 마감일 문구
+E-URG-03,urgency,urgency=limited_qty,4,설계 가정: 한정 수량 문구
+E-READ-01,readability,kind in text|notice|terms|guide & large_text=false & contrast>=7,5,설계 가정: WCAG 2.2 1.4.6(AAA): 본문 대비 7 이상
+E-READ-02,readability,kind in text|notice|terms|guide & large_text=false & contrast>=4.5,4,설계 가정: WCAG 2.2 1.4.3(AA): 본문 대비 4.5 이상
+E-READ-03,readability,kind in text|notice|terms|guide & large_text=true & contrast>=4.5,5,설계 가정: WCAG 2.2 1.4.6(AAA): 큰 글 대비 4.5 이상
+E-READ-04,readability,kind in text|notice|terms|guide & large_text=true & contrast>=3,4,설계 가정: WCAG 2.2 1.4.3(AA): 큰 글 대비 3 이상
+E-READ-05,readability,kind in text|notice|terms|guide & contrast>=4.5,4,설계 가정: 글자 크기 사실이 없을 때: 대비 4.5 이상이면 크기와 상관없이 AA
+E-READ-06,readability,kind in text|notice|terms|guide & contrast>=3,2,설계 가정: 본문 AA 기준(4.5) 미달이지만 큰 글 기준(3)은 넘음
+E-READ-07,readability,kind in text|notice|terms|guide & contrast<3,1,설계 가정: WCAG 2.2 1.4.3: 큰 글 기준(3)도 미달
+E-CTA-ADJ-01,cta_ident,kind in cta|form & interactive=true & bbox_min<24,-1,설계 가정: WCAG 2.2 2.5.8(AA): 누르는 대상 24×24px 미만
+P-DEF-01,defects,quality.broken_images>=1,1,설계 가정: 깨진 이미지 (만듦새. Robins & Holmes 2008)
+P-DEF-02,defects,quality.h_overflow=true,1,설계 가정: 뷰포트 폭에서 가로 스크롤 (WCAG 2.2 1.4.10 리플로)
+P-DEF-03,defects,quality.text_clipped>=1,1,설계 가정: 글이 상자 밖으로 잘림 (WCAG 2.2 1.4.12 실패 유형)
+P-DEF-04,defects,quality.overlap_pairs>=1,2,설계 가정: 글 요소끼리 겹침 (만듦새)
+P-DEF-05,defects,quality.upscaled_images>=1,2,설계 가정: 원본보다 1.5배 이상 늘린 흐린 이미지 (만듦새)
+P-DEF-06,defects,quality.placeholder_text>=1,2,"설계 가정: lorem, 빈 링크 등 채우지 않은 글 (만듦새)"
+P-DEF-07,defects,quality.checked=true,5,설계 가정: 결함 검사를 했고 위 결함이 없음

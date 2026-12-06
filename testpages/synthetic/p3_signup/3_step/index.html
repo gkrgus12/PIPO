@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>온새미몰 회원가입 3/4 정보 입력</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif;color:#2A2420;background:#FFFFFF;line-height:1.5}
+.top{height:56px;display:flex;align-items:center;padding:0 20px;font-size:16px;font-weight:700;border-bottom:1px solid #EEEEEE}
+.prog{padding:16px 20px 0;font-size:14px;color:#B5532A;font-weight:700}
+.title{padding:8px 20px 0}
+.title h1{font-size:22px}
+form{padding:8px 20px 0}
+label{display:block;font-size:14px;font-weight:700;margin-top:18px}
+label .req{color:#D93B3B}
+label .opt{color:#8C827A;font-weight:400}
+input{display:block;width:100%;height:48px;margin-top:6px;border:1px solid #DDD5CC;border-radius:8px;padding:0 12px;font-size:16px;font-family:inherit}
+.next{display:block;margin:28px 20px 0;width:335px;height:52px;line-height:52px;border-radius:12px;background:#B5532A;color:#FFFFFF;font-size:17px;font-weight:700;text-align:center;text-decoration:none}
+.foot{padding:28px 20px;font-size:12px;color:#888888;text-align:center}
+</style>
+</head>
+<body>
+<div class="top">회원가입</div>
+<p class="prog" id="progress">3 / 4 단계</p>
+<div class="title"><h1>회원 정보를 입력해 주세요</h1></div>
+<form id="info_form" onsubmit="return false">
+  <label for="i_id">아이디 <span class="req">*</span></label>
+  <input type="text" id="i_id" name="user_id" required>
+  <label for="i_pw">비밀번호 <span class="req">*</span></label>
+  <input type="password" id="i_pw" name="password" required>
+  <label for="i_pw2">비밀번호 확인 <span class="req">*</span></label>
+  <input type="password" id="i_pw2" name="password_confirm" required>
+  <label for="i_email">이메일 <span class="req">*</span></label>
+  <input type="email" id="i_email" name="email" required>
+  <label for="i_addr">기본 배송지 <span class="opt">(선택)</span></label>
+  <input type="text" id="i_addr" name="address" placeholder="나중에 입력해도 돼요">
+  <label for="i_ref">추천인 코드 <span class="opt">(선택)</span></label>
+  <input type="text" id="i_ref" name="referral_code">
+</form>
+<a class="next" id="btn_next" href="../4_step/index.html">가입하기</a>
+<p class="foot">BIBO 작동 시험용 합성 페이지 · 가상 브랜드</p>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>별빛 행운 룰렛 - 응모 정보</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif;color:#1C1B33;background:#FFFFFF;line-height:1.5}
+.top{height:56px;display:flex;align-items:center;padding:0 20px;font-size:16px;font-weight:700;border-bottom:1px solid #EEEEEE}
+.title{padding:24px 20px 0}
+.title h1{font-size:22px}
+.title p{font-size:14px;color:#666677;margin-top:6px}
+form{padding:8px 20px 0}
+label{display:block;font-size:14px;font-weight:700;margin-top:18px}
+label .req{color:#E0434F}
+input[type=text],input[type=tel]{display:block;width:100%;height:48px;margin-top:6px;border:1px solid #CCCCD6;border-radius:8px;padding:0 12px;font-size:16px;font-family:inherit}
+.row{display:flex;gap:8px}
+.row input{flex:1}
+.row button{width:96px;height:48px;margin-top:6px;border:1px solid #5B4FE0;background:#FFFFFF;color:#5B4FE0;border-radius:8px;font-size:14px;font-family:inherit}
+.agree{margin-top:20px;font-size:14px;display:flex;align-items:center;gap:8px}
+.agree input{width:20px;height:20px}
+.submit{display:block;margin:28px 20px 0;width:335px;height:52px;border:0;border-radius:26px;background:#5B4FE0;color:#FFFFFF;font-size:17px;font-weight:700;font-family:inherit}
+.done{margin:12px 20px 0;font-size:14px;color:#5B4FE0;min-height:21px}
+.foot{padding:28px 20px;font-size:12px;color:#888888;text-align:center}
+</style>
+</head>
+<body>
+<div class="top">별빛라운지</div>
+<div class="title" id="step_title">
+  <h1>경품 받을 정보를 적어 주세요</h1>
+  <p>당첨되면 아래 정보로 경품을 보내 드려요</p>
+</div>
+<form id="entry_form" onsubmit="return false">
+  <label for="f_name">이름 <span class="req">*</span></label>
+  <input type="text" id="f_name" name="name" required>
+  <label for="f_phone">휴대폰 번호 <span class="req">*</span></label>
+  <input type="tel" id="f_phone" name="phone" placeholder="010-0000-0000" required>
+  <label for="f_zip">배송 주소 <span class="req">*</span></label>
+  <div class="row"><input type="text" id="f_zip" name="zipcode" placeholder="우편번호" required><button type="button">주소 찾기</button></div>
+  <input type="text" id="f_addr" name="address" placeholder="상세 주소" required>
+  <div class="agree"><input type="checkbox" id="f_agree" name="privacy_agree" required><label for="f_agree" style="margin:0;font-weight:400">[필수] 경품 발송을 위한 개인정보 수집·이용에 동의합니다</label></div>
+</form>
+<button type="button" class="submit" id="btn_submit" onclick="document.getElementById('done').textContent='응모가 끝났어요. 발표일에 문자로 알려 드릴게요.'">응모 완료</button>
+<p class="done" id="done"></p>
+<p class="foot">BIBO 작동 시험용 합성 페이지 · 가상 브랜드</p>
+</body>
+</html>

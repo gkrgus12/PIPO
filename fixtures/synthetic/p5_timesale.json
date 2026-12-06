@@ -1,0 +1,437 @@
+{
+  "_notes": [
+    "사실만 기록. 등급(1~5)·점수·좋고 나쁨 판단 없음. 등급은 config/element_rulebook_v1.csv가 정함.",
+    "작동 시험용 합성 페이지(가상 브랜드)의 정답지. 엔진 규칙·임시값 결정이나 V1 판정 근거로 쓰지 않음 (통합_구현계획.md 0-1 원칙 6).",
+    "측정: testpages/synthetic/ 를 python -m http.server 8031 (127.0.0.1)로 띄우고 Claude 내장 브라우저에서 장마다 염. 뷰포트 CSS 375x812, devicePixelRatio 2, 모바일 UA 에뮬레이션. 글꼴은 측정 PC의 Malgun Gothic(첫 후보)으로 그려짐: 다른 글꼴이면 줄바꿈이 달라져 높이·y가 바뀔 수 있음.",
+    "page_height_px = landing의 document.documentElement.scrollHeight (600px씩 끝까지 스크롤한 뒤 맨 위로 돌아와 측정).",
+    "bbox = [x, y_top, w, h] CSS px, getBoundingClientRect() + scrollY(=0), 반올림. landing은 landing 맨 위 기준, funnel은 그 장의 맨 위 기준. 측정 대상은 HTML id 노드(정답지 element_id = 그 id).",
+    "y_top_pct = bbox[1] / page_height_px, 소수 4자리 반올림. funnel 요소는 장이 달라 null (bbox는 있음).",
+    "sticky = 요소 또는 조상의 getComputedStyle position이 fixed/sticky. sticky 요소 bbox는 scrollY=0일 때 값(화면 위치와 같음). order_idx는 sticky를 landing 맨 뒤에 둠.",
+    "contrast = WCAG 2.x 대비비 (L1 + 0.05) / (L2 + 0.05), L1 >= L2. L = 0.2126 R + 0.7152 G + 0.0722 B, 각 채널 c = sRGB/255, c <= 0.04045 이면 c/12.92, 아니면 ((c + 0.055)/1.055)^2.4. 소수 2자리 반올림.",
+    "fg = 버튼(a·button) 노드의 getComputedStyle color, bg = 그 노드부터 조상으로 올라가며 처음 나오는 불투명 background-color(모두 단색, background-image 없음, opacity 1). font_px = 버튼 노드의 font-size.",
+    "text = 노드 innerText의 연속 공백을 하나로 줄인 것의 앞 80자, text_chars = 그 전체 길이. 여러 노드를 합친 요소는 '손으로 판단한 부분'에 적음. form·auth 요소는 text를 넣지 않음(select option 글이 섞임), 대신 fields.",
+    "fields = form 안 input·select (type=hidden·button 없음). name = name 속성, type = input type 또는 phone(tel)·address(우편번호·주소)·payment_card(카드 번호)·select·checkbox·radio, required = required 속성 유무, sensitive = 전화번호·주소·신분증·금융·생체 정보면 true.",
+    "destination 규칙(facesign 정답지와 같음): href가 sources 안 funnel 장을 가리키면 funnel_step_<그 장 index>, sources 밖 다른 문서·사이트면 external. 누르면 이동 없이 같은 장 안에서 JS onclick으로 처리되고, 바뀐 문구가 참여가 그 자리에서 끝났다고 말하는 버튼(쿠폰 발급 완료, 응모·설문 제출 완료, 링크 복사 완료)은 in_place. 같은 방식이라도 바뀐 문구가 '~ 화면(창)은 이 시험 페이지에 없어요'처럼 실제 다음 화면이 sources에 없다고 말하는 버튼은 가는 곳을 페이지에서 알 수 없어 unknown(문구로 추측하지 않음). external_url = 외부로 가는 버튼의 href 절대 URL, 그 밖은 null.",
+    "progress: 'n / m' 꼴 글자(1 / 4 단계, 미션 1 / 3, 0 / 3명)는 step, 'n%' 글자와 막대는 percent.",
+    "funnel 장의 '다음'·'제출' 버튼은 kind=button(엔진 cta가 아님), 그 장의 주 요소(form·auth·app_install·roulette·quiz·mission) 뒤에 둠.",
+    "요소로 넣지 않은 것: 각 장 맨 위 브랜드 막대(header, .top), 빈 결과 문구 자리(p.toast, p.done: 누르기 전 글 없음), funnel 장 맨 아래 '시험용 합성 페이지' 문구. landing 맨 아래 footer_note는 요소로 넣음.",
+    "landing CTA 3개('바로 구매')가 모두 같은 funnel 1장(주문서)으로 감(쿼리 item만 다름).",
+    "손으로 판단: 상품 카드 benefit bbox는 div.card 중 '바로 구매' 버튼 위까지로 자름(버튼은 따로 cta).",
+    "손으로 판단: 상품 카드 할인율은 benefit.type=rate(문구에 '최대' 없음), 가격은 benefit에 넣을 칸이 없어 text에만. hero '최대 55% 할인'은 type=max, rate_pct=55, cap 없음.",
+    "손으로 판단: '남은 수량 47개'가 있는 카드는 urgency=limited_qty, remaining=47. '선착순 300개'의 300은 남은 수량이 아니라 넣을 칸이 없음."
+  ],
+  "schema_version": "v1",
+  "page_id": "syn_p5_timesale",
+  "harness_version": "manual-v1",
+  "captured_at": "2026-11-29",
+  "mock_state": null,
+  "sources": [
+    {
+      "index": 0,
+      "kind": "folder",
+      "ref": "testpages/synthetic/p5_timesale/0_landing",
+      "sha256": "ac6f5a541add1792dc736021f958d0018f8409e34773866f50e0d5feb4c2cadd"
+    },
+    {
+      "index": 1,
+      "kind": "folder",
+      "ref": "testpages/synthetic/p5_timesale/1_step",
+      "sha256": "0895f862aa7f221005aeb542f6861a3ac8e0d35a3a05e21cc2940a05c632adc4"
+    }
+  ],
+  "viewport": {
+    "w": 375,
+    "h": 812,
+    "device": "mobile"
+  },
+  "page_height_px": 1537,
+  "modal_checked": true,
+  "warnings": [],
+  "elements": [
+    {
+      "element_id": "hero",
+      "order_idx": 0,
+      "phase": "landing",
+      "kind": "hero",
+      "bbox": [
+        0,
+        52,
+        375,
+        202
+      ],
+      "y_top_pct": 0.0338,
+      "sticky": false,
+      "interactive": false,
+      "text": "오늘 하루만 · 전 품목 타임세일 최대 55% 할인 오늘 23:59 종료",
+      "text_chars": 40,
+      "benefit": {
+        "type": "max",
+        "amount_krw": null,
+        "rate_pct": 55,
+        "cap_krw": null,
+        "text": "타임세일 최대 55% 할인"
+      },
+      "urgency": "deadline",
+      "urgency_detail": {
+        "deadline_text": "오늘 23:59 종료",
+        "deadline_at": null,
+        "remaining": null
+      },
+      "source": "dom",
+      "evidence": [
+        "section.hero: p.tag '오늘 하루만 · 전 품목', h1 '타임세일<br>최대 55% 할인', span.time '오늘 23:59 종료'",
+        "deadline_at=null: hero 문구에 날짜가 없음(날짜는 notice_block)"
+      ]
+    },
+    {
+      "element_id": "product_1",
+      "order_idx": 1,
+      "phase": "landing",
+      "kind": "benefit",
+      "bbox": [
+        16,
+        270,
+        343,
+        266
+      ],
+      "y_top_pct": 0.1757,
+      "sticky": false,
+      "interactive": false,
+      "text": "겨울 극세사 이불 (퀸) 55%35,900원79,800원 선착순 300개 · 남은 수량 47개",
+      "text_chars": 52,
+      "benefit": {
+        "type": "rate",
+        "amount_krw": null,
+        "rate_pct": 55,
+        "cap_krw": null,
+        "text": "55% 35,900원 (79,800원)"
+      },
+      "urgency": "limited_qty",
+      "urgency_detail": {
+        "deadline_text": null,
+        "deadline_at": null,
+        "remaining": 47
+      },
+      "source": "dom",
+      "evidence": [
+        "div.card#product_1 [16,270,343,326] 중 a#cta_buy_1 위까지: p.name '겨울 극세사 이불 (퀸)', p.price b '55%' '35,900원' s '79,800원', p.qty '선착순 300개 · 남은 수량 47개'"
+      ]
+    },
+    {
+      "element_id": "cta_buy_1",
+      "order_idx": 2,
+      "phase": "landing",
+      "kind": "cta",
+      "bbox": [
+        31,
+        536,
+        313,
+        44
+      ],
+      "y_top_pct": 0.3487,
+      "sticky": false,
+      "interactive": true,
+      "label": "바로 구매",
+      "fg": "#FFFFFF",
+      "bg": "#222222",
+      "contrast": 15.91,
+      "font_px": 16,
+      "interaction": "tap",
+      "href": "../1_step/index.html?item=1",
+      "destination": "funnel_step_1",
+      "external_url": null,
+      "urgency": "none",
+      "source": "dom",
+      "evidence": [
+        "<a id=\"cta_buy_1\" href=\"../1_step/index.html?item=1\">바로 구매</a> (div.card#product_1 안)",
+        "destination=funnel_step_1: href 경로가 sources index 1(쿼리 item만 다름)"
+      ]
+    },
+    {
+      "element_id": "product_2",
+      "order_idx": 3,
+      "phase": "landing",
+      "kind": "benefit",
+      "bbox": [
+        16,
+        611,
+        343,
+        267
+      ],
+      "y_top_pct": 0.3975,
+      "sticky": false,
+      "interactive": false,
+      "text": "스테인리스 보온 텀블러 500ml 40%11,940원19,900원 선착순 500개 · 남은 수량 212개",
+      "text_chars": 58,
+      "benefit": {
+        "type": "rate",
+        "amount_krw": null,
+        "rate_pct": 40,
+        "cap_krw": null,
+        "text": "40% 11,940원 (19,900원)"
+      },
+      "urgency": "limited_qty",
+      "urgency_detail": {
+        "deadline_text": null,
+        "deadline_at": null,
+        "remaining": 212
+      },
+      "source": "dom",
+      "evidence": [
+        "div.card#product_2 [16,611,343,326] 중 a#cta_buy_2 위까지: '스테인리스 보온 텀블러 500ml', '40%' '11,940원' '19,900원', '선착순 500개 · 남은 수량 212개'"
+      ]
+    },
+    {
+      "element_id": "cta_buy_2",
+      "order_idx": 4,
+      "phase": "landing",
+      "kind": "cta",
+      "bbox": [
+        31,
+        878,
+        313,
+        44
+      ],
+      "y_top_pct": 0.5712,
+      "sticky": false,
+      "interactive": true,
+      "label": "바로 구매",
+      "fg": "#FFFFFF",
+      "bg": "#222222",
+      "contrast": 15.91,
+      "font_px": 16,
+      "interaction": "tap",
+      "href": "../1_step/index.html?item=2",
+      "destination": "funnel_step_1",
+      "external_url": null,
+      "urgency": "none",
+      "source": "dom",
+      "evidence": [
+        "<a id=\"cta_buy_2\" href=\"../1_step/index.html?item=2\">바로 구매</a> (div.card#product_2 안)",
+        "destination=funnel_step_1: href 경로가 sources index 1(쿼리 item만 다름)"
+      ]
+    },
+    {
+      "element_id": "product_3",
+      "order_idx": 5,
+      "phase": "landing",
+      "kind": "benefit",
+      "bbox": [
+        16,
+        953,
+        343,
+        243
+      ],
+      "y_top_pct": 0.62,
+      "sticky": false,
+      "interactive": false,
+      "text": "국산 햇 고구마 3kg 30%13,930원19,900원",
+      "text_chars": 30,
+      "benefit": {
+        "type": "rate",
+        "amount_krw": null,
+        "rate_pct": 30,
+        "cap_krw": null,
+        "text": "30% 13,930원 (19,900원)"
+      },
+      "urgency": "none",
+      "source": "dom",
+      "evidence": [
+        "div.card#product_3 [16,953,343,302] 중 a#cta_buy_3 위까지: '국산 햇 고구마 3kg', '30%' '13,930원' '19,900원' (수량 문구 없음)"
+      ]
+    },
+    {
+      "element_id": "cta_buy_3",
+      "order_idx": 6,
+      "phase": "landing",
+      "kind": "cta",
+      "bbox": [
+        31,
+        1196,
+        313,
+        44
+      ],
+      "y_top_pct": 0.7781,
+      "sticky": false,
+      "interactive": true,
+      "label": "바로 구매",
+      "fg": "#FFFFFF",
+      "bg": "#222222",
+      "contrast": 15.91,
+      "font_px": 16,
+      "interaction": "tap",
+      "href": "../1_step/index.html?item=3",
+      "destination": "funnel_step_1",
+      "external_url": null,
+      "urgency": "none",
+      "source": "dom",
+      "evidence": [
+        "<a id=\"cta_buy_3\" href=\"../1_step/index.html?item=3\">바로 구매</a> (div.card#product_3 안)",
+        "destination=funnel_step_1: href 경로가 sources index 1(쿼리 item만 다름)"
+      ]
+    },
+    {
+      "element_id": "notice_block",
+      "order_idx": 7,
+      "phase": "landing",
+      "kind": "notice",
+      "bbox": [
+        0,
+        1287,
+        375,
+        174
+      ],
+      "y_top_pct": 0.8373,
+      "sticky": false,
+      "interactive": false,
+      "text": "유의사항 타임세일은 2026년 11월 29일 23시 59분에 끝납니다. 선착순 수량이 모두 팔리면 세일 가격이 끝납니다. 1인당 상품별 2개까지",
+      "text_chars": 114,
+      "urgency": "deadline",
+      "urgency_detail": {
+        "deadline_text": "타임세일은 2026년 11월 29일 23시 59분에 끝납니다.",
+        "deadline_at": "2026-11-29",
+        "remaining": null
+      },
+      "source": "dom",
+      "evidence": [
+        "section.notice#notice_block: h3 '유의사항' + li 4개"
+      ]
+    },
+    {
+      "element_id": "footer_note",
+      "order_idx": 8,
+      "phase": "landing",
+      "kind": "text",
+      "bbox": [
+        0,
+        1461,
+        375,
+        76
+      ],
+      "y_top_pct": 0.9506,
+      "sticky": false,
+      "interactive": false,
+      "text": "BIBO 작동 시험용 합성 페이지 · 하늬마트는 가상 브랜드입니다",
+      "text_chars": 36,
+      "urgency": "none",
+      "source": "dom",
+      "evidence": [
+        "p.foot#footer_note"
+      ]
+    },
+    {
+      "element_id": "s1_order_item",
+      "order_idx": 9,
+      "phase": "funnel",
+      "kind": "info",
+      "bbox": [
+        16,
+        119,
+        343,
+        70
+      ],
+      "y_top_pct": null,
+      "sticky": false,
+      "interactive": false,
+      "step_no": 1,
+      "text": "타임세일 상품 1개 · 주문 금액은 상품을 고른 화면의 세일 가격",
+      "text_chars": 36,
+      "urgency": "none",
+      "source": "dom",
+      "evidence": [
+        "1_step div.item#order_item (1_step/index.html?item=1 로 열어 측정. 장 내용은 item 값과 상관없이 같음)"
+      ]
+    },
+    {
+      "element_id": "s1_order_form",
+      "order_idx": 10,
+      "phase": "funnel",
+      "kind": "form",
+      "bbox": [
+        0,
+        189,
+        375,
+        513
+      ],
+      "y_top_pct": null,
+      "sticky": false,
+      "interactive": true,
+      "step_no": 1,
+      "interaction": "tap",
+      "fields": [
+        {
+          "name": "receiver",
+          "type": "text",
+          "required": true,
+          "sensitive": false
+        },
+        {
+          "name": "phone",
+          "type": "phone",
+          "required": true,
+          "sensitive": true
+        },
+        {
+          "name": "zipcode",
+          "type": "address",
+          "required": true,
+          "sensitive": true
+        },
+        {
+          "name": "address",
+          "type": "address",
+          "required": true,
+          "sensitive": true
+        },
+        {
+          "name": "memo",
+          "type": "text",
+          "required": false,
+          "sensitive": false
+        },
+        {
+          "name": "pay_method",
+          "type": "select",
+          "required": true,
+          "sensitive": false
+        }
+      ],
+      "urgency": "none",
+      "source": "dom",
+      "evidence": [
+        "1_step form#order_form: receiver '받는 분', type=tel phone '연락처', zipcode '우편번호' + '주소 찾기', address '상세 주소', pay_method select '결제 수단'(모두 required, '*'), memo '배송 메모'(required 없음, placeholder '선택')"
+      ]
+    },
+    {
+      "element_id": "s1_btn_pay",
+      "order_idx": 11,
+      "phase": "funnel",
+      "kind": "button",
+      "bbox": [
+        16,
+        726,
+        343,
+        54
+      ],
+      "y_top_pct": null,
+      "sticky": false,
+      "interactive": true,
+      "step_no": 1,
+      "label": "결제하기",
+      "fg": "#FFFFFF",
+      "bg": "#D7263D",
+      "contrast": 4.96,
+      "font_px": 17,
+      "interaction": "tap",
+      "href": null,
+      "destination": "unknown",
+      "external_url": null,
+      "urgency": "none",
+      "source": "dom",
+      "evidence": [
+        "1_step <button type=\"button\" class=\"pay\" id=\"btn_pay\" onclick=…>결제하기</button>",
+        "destination=unknown (in_place 아님): href 없음. 누르면 JS onclick이 p#done을 '결제 화면은 이 시험 페이지에 없어요.'로 바꿈. 결제가 그 자리에서 끝난다는 문구가 아니고, 실제로 가야 할 결제 화면이 sources에 없어 가는 곳을 페이지에서 알 수 없음"
+      ]
+    }
+  ]
+}

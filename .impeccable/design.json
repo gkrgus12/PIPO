@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-03T00:00:00+09:00",
+  "title": "Design System: PIPO",
+  "extensions": {
+    "breakpoints": [{"name":"mobile","value":"767px"}],
+    "motion": [{"name":"control-state","value":"150ms","purpose":"업로드 경계의 상태 전환. reduced-motion에서 제거"}],
+    "shadows": [],
+    "rules": ["HTML·주제·타깃의 단일 분석", "확정된 검정·라임 보고서 유지", "진행률과 성과 수치 임의 생성 금지"]
+  },
+  "components": []
+}

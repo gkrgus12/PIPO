@@ -1,0 +1,492 @@
+{
+  "_notes": [
+    "사실만 기록. 등급(1~5)·점수·좋고 나쁨 판단 없음. 등급은 config/element_rulebook_v1.csv가 정함.",
+    "작동 시험용 합성 페이지(가상 브랜드)의 정답지. 엔진 규칙·임시값 결정이나 V1 판정 근거로 쓰지 않음 (통합_구현계획.md 0-1 원칙 6).",
+    "측정: testpages/synthetic/ 를 python -m http.server 8031 (127.0.0.1)로 띄우고 Claude 내장 브라우저에서 장마다 염. 뷰포트 CSS 375x812, devicePixelRatio 2, 모바일 UA 에뮬레이션. 글꼴은 측정 PC의 Malgun Gothic(첫 후보)으로 그려짐: 다른 글꼴이면 줄바꿈이 달라져 높이·y가 바뀔 수 있음.",
+    "page_height_px = landing의 document.documentElement.scrollHeight (600px씩 끝까지 스크롤한 뒤 맨 위로 돌아와 측정).",
+    "bbox = [x, y_top, w, h] CSS px, getBoundingClientRect() + scrollY(=0), 반올림. landing은 landing 맨 위 기준, funnel은 그 장의 맨 위 기준. 측정 대상은 HTML id 노드(정답지 element_id = 그 id).",
+    "y_top_pct = bbox[1] / page_height_px, 소수 4자리 반올림. funnel 요소는 장이 달라 null (bbox는 있음).",
+    "sticky = 요소 또는 조상의 getComputedStyle position이 fixed/sticky. sticky 요소 bbox는 scrollY=0일 때 값(화면 위치와 같음). order_idx는 sticky를 landing 맨 뒤에 둠.",
+    "contrast = WCAG 2.x 대비비 (L1 + 0.05) / (L2 + 0.05), L1 >= L2. L = 0.2126 R + 0.7152 G + 0.0722 B, 각 채널 c = sRGB/255, c <= 0.04045 이면 c/12.92, 아니면 ((c + 0.055)/1.055)^2.4. 소수 2자리 반올림.",
+    "fg = 버튼(a·button) 노드의 getComputedStyle color, bg = 그 노드부터 조상으로 올라가며 처음 나오는 불투명 background-color(모두 단색, background-image 없음, opacity 1). font_px = 버튼 노드의 font-size.",
+    "text = 노드 innerText의 연속 공백을 하나로 줄인 것의 앞 80자, text_chars = 그 전체 길이. 여러 노드를 합친 요소는 '손으로 판단한 부분'에 적음. form·auth 요소는 text를 넣지 않음(select option 글이 섞임), 대신 fields.",
+    "fields = form 안 input·select (type=hidden·button 없음). name = name 속성, type = input type 또는 phone(tel)·address(우편번호·주소)·payment_card(카드 번호)·select·checkbox·radio, required = required 속성 유무, sensitive = 전화번호·주소·신분증·금융·생체 정보면 true.",
+    "destination 규칙(facesign 정답지와 같음): href가 sources 안 funnel 장을 가리키면 funnel_step_<그 장 index>, sources 밖 다른 문서·사이트면 external. 누르면 이동 없이 같은 장 안에서 JS onclick으로 처리되고, 바뀐 문구가 참여가 그 자리에서 끝났다고 말하는 버튼(쿠폰 발급 완료, 응모·설문 제출 완료, 링크 복사 완료)은 in_place. 같은 방식이라도 바뀐 문구가 '~ 화면(창)은 이 시험 페이지에 없어요'처럼 실제 다음 화면이 sources에 없다고 말하는 버튼은 가는 곳을 페이지에서 알 수 없어 unknown(문구로 추측하지 않음). external_url = 외부로 가는 버튼의 href 절대 URL, 그 밖은 null.",
+    "progress: 'n / m' 꼴 글자(1 / 4 단계, 미션 1 / 3, 0 / 3명)는 step, 'n%' 글자와 막대는 percent.",
+    "funnel 장의 '다음'·'제출' 버튼은 kind=button(엔진 cta가 아님), 그 장의 주 요소(form·auth·app_install·roulette·quiz·mission) 뒤에 둠.",
+    "요소로 넣지 않은 것: 각 장 맨 위 브랜드 막대(header, .top), 빈 결과 문구 자리(p.toast, p.done: 누르기 전 글 없음), funnel 장 맨 아래 '시험용 합성 페이지' 문구. landing 맨 아래 footer_note는 요소로 넣음.",
+    "funnel 2장: 1_step 룰렛 돌리기, 2_step 응모 정보 입력. funnel 요소의 element_id는 장 번호 접두어(s1_, s2_)를 붙임(HTML id는 장마다 겹침: step_title, btn_next).",
+    "손으로 판단: benefit_prize.amount_krw = 경품 중 가장 큰 금액(1등 30만 원, facesign 정답지와 같은 규칙). 3등 '음료 쿠폰 1장'은 금액이 적혀 있지 않음.",
+    "손으로 판단: story_3('응모는 이렇게 해요')은 참여 방법 안내라 kind=guide, story_1·2는 text.",
+    "손으로 판단: 배송 주소는 input 2개(우편번호 zipcode, 상세 주소 address)라 fields 2개로 셈."
+  ],
+  "schema_version": "v1",
+  "page_id": "syn_p2_lottery",
+  "harness_version": "manual-v1",
+  "captured_at": "2026-11-29",
+  "mock_state": null,
+  "sources": [
+    {
+      "index": 0,
+      "kind": "folder",
+      "ref": "testpages/synthetic/p2_lottery/0_landing",
+      "sha256": "51a6aad981706569ec20865bb6e905c390408f4831c4abd376b3480d23762c1a"
+    },
+    {
+      "index": 1,
+      "kind": "folder",
+      "ref": "testpages/synthetic/p2_lottery/1_step",
+      "sha256": "a4c704b4561575d25f5a26890783aab10aadf1adf7f5c30751ac6c27f9cb08f4"
+    },
+    {
+      "index": 2,
+      "kind": "folder",
+      "ref": "testpages/synthetic/p2_lottery/2_step",
+      "sha256": "b5bd0dcc989975424c238bff9a2cab9d68e51a104b804578b7f20519cd77a52b"
+    }
+  ],
+  "viewport": {
+    "w": 375,
+    "h": 812,
+    "device": "mobile"
+  },
+  "page_height_px": 2462,
+  "modal_checked": true,
+  "warnings": [],
+  "elements": [
+    {
+      "element_id": "hero",
+      "order_idx": 0,
+      "phase": "landing",
+      "kind": "hero",
+      "bbox": [
+        0,
+        0,
+        375,
+        520
+      ],
+      "y_top_pct": 0.0,
+      "sticky": false,
+      "interactive": false,
+      "text": "BYEOLBIT LOUNGE 겨울맞이 별빛 행운 룰렛 하루 한 번 돌리고 경품에 응모하세요",
+      "text_chars": 50,
+      "benefit": null,
+      "urgency": "none",
+      "source": "dom",
+      "evidence": [
+        "section.hero: p.brand 'BYEOLBIT LOUNGE', h1 '겨울맞이<br>별빛 행운 룰렛', p '하루 한 번 돌리고 경품에 응모하세요', 룰렛 그림 svg(aria-hidden)"
+      ]
+    },
+    {
+      "element_id": "benefit_prize",
+      "order_idx": 1,
+      "phase": "landing",
+      "kind": "benefit",
+      "bbox": [
+        0,
+        520,
+        375,
+        320
+      ],
+      "y_top_pct": 0.2112,
+      "sticky": false,
+      "interactive": false,
+      "text": "이번 룰렛 경품 1등 (1명) 여행 상품권 30만 원 2등 (10명) 모바일 상품권 5만 원 3등 (500명) 음료 쿠폰 1장",
+      "text_chars": 70,
+      "benefit": {
+        "type": "lottery",
+        "amount_krw": 300000,
+        "rate_pct": null,
+        "cap_krw": null,
+        "text": "1등 (1명) 여행 상품권 30만 원 / 2등 (10명) 모바일 상품권 5만 원 / 3등 (500명) 음료 쿠폰 1장"
+      },
+      "urgency": "none",
+      "source": "dom",
+      "evidence": [
+        "section.prize#benefit_prize: h2 '이번 룰렛 경품' + li 3개",
+        "[notice_block] '경품은 추첨으로 정하며 …'"
+      ]
+    },
+    {
+      "element_id": "story_1",
+      "order_idx": 2,
+      "phase": "landing",
+      "kind": "text",
+      "bbox": [
+        0,
+        840,
+        375,
+        425
+      ],
+      "y_top_pct": 0.3412,
+      "sticky": false,
+      "interactive": false,
+      "text": "별빛라운지가 다섯 번째 겨울을 맞았어요 처음 문을 연 작은 라운지가 어느새 다섯 번째 겨울을 맞았습니다. 그동안 찾아 주신 분들께 고마운 마음을",
+      "text_chars": 150,
+      "urgency": "none",
+      "source": "dom",
+      "evidence": [
+        "section.story#story_1: h3 + p + div.pic(빈 그림 상자 180px)"
+      ]
+    },
+    {
+      "element_id": "story_2",
+      "order_idx": 3,
+      "phase": "landing",
+      "kind": "text",
+      "bbox": [
+        0,
+        1264,
+        375,
+        394
+      ],
+      "y_top_pct": 0.5134,
+      "sticky": false,
+      "interactive": false,
+      "text": "겨울 한정 메뉴도 준비했어요 따뜻한 곡물 라테와 계절 과일 타르트를 12월 한 달 동안 만나 보세요. 룰렛 3등 음료 쿠폰은 겨울 한정 메뉴에도",
+      "text_chars": 134,
+      "urgency": "none",
+      "source": "dom",
+      "evidence": [
+        "section.story#story_2: h3 + p + div.pic(빈 그림 상자 180px)"
+      ]
+    },
+    {
+      "element_id": "story_3",
+      "order_idx": 4,
+      "phase": "landing",
+      "kind": "guide",
+      "bbox": [
+        0,
+        1659,
+        375,
+        172
+      ],
+      "y_top_pct": 0.6738,
+      "sticky": false,
+      "interactive": false,
+      "text": "응모는 이렇게 해요 아래 버튼을 눌러 룰렛을 돌린 뒤, 경품을 받을 이름과 휴대폰 번호, 배송 주소를 적으면 응모가 끝납니다. 당첨자는 응모 마",
+      "text_chars": 103,
+      "urgency": "none",
+      "source": "dom",
+      "evidence": [
+        "section.story#story_3: h3 '응모는 이렇게 해요' + p"
+      ]
+    },
+    {
+      "element_id": "deadline_info",
+      "order_idx": 5,
+      "phase": "landing",
+      "kind": "text",
+      "bbox": [
+        20,
+        1867,
+        335,
+        110
+      ],
+      "y_top_pct": 0.7583,
+      "sticky": false,
+      "interactive": false,
+      "text": "응모 기간: 2026년 12월 1일 ~ 2026년 12월 15일 당첨 발표: 2026년 12월 22일 (개별 문자)",
+      "text_chars": 64,
+      "urgency": "deadline",
+      "urgency_detail": {
+        "deadline_text": "응모 기간: 2026년 12월 1일 ~ 2026년 12월 15일",
+        "deadline_at": "2026-12-15",
+        "remaining": null
+      },
+      "source": "dom",
+      "evidence": [
+        "div.period#deadline_info '응모 기간: 2026년 12월 1일 ~ 2026년 12월 15일<br>당첨 발표: 2026년 12월 22일 (개별 문자)'"
+      ]
+    },
+    {
+      "element_id": "cta_spin",
+      "order_idx": 6,
+      "phase": "landing",
+      "kind": "cta",
+      "bbox": [
+        20,
+        2001,
+        335,
+        52
+      ],
+      "y_top_pct": 0.8128,
+      "sticky": false,
+      "interactive": true,
+      "label": "룰렛 돌리러 가기",
+      "fg": "#FFFFFF",
+      "bg": "#5B4FE0",
+      "contrast": 5.77,
+      "font_px": 17,
+      "interaction": "tap",
+      "href": "../1_step/index.html",
+      "destination": "funnel_step_1",
+      "external_url": null,
+      "urgency": "none",
+      "source": "dom",
+      "evidence": [
+        "<a class=\"btn\" id=\"cta_spin\" href=\"../1_step/index.html\">룰렛 돌리러 가기</a>",
+        "destination=funnel_step_1: href가 sources index 1(1_step)"
+      ]
+    },
+    {
+      "element_id": "notice_block",
+      "order_idx": 7,
+      "phase": "landing",
+      "kind": "notice",
+      "bbox": [
+        0,
+        2093,
+        375,
+        291
+      ],
+      "y_top_pct": 0.8501,
+      "sticky": false,
+      "interactive": false,
+      "text": "유의사항 룰렛은 1일 1회 참여할 수 있으며, 참여한 날마다 응모 기회가 1회 쌓입니다. 경품은 추첨으로 정하며, 같은 사람이 여러 등수에 당첨",
+      "text_chars": 211,
+      "urgency": "none",
+      "source": "dom",
+      "evidence": [
+        "section.notice#notice_block: h3 '유의사항' + li 5개 (처음부터 펼침)"
+      ]
+    },
+    {
+      "element_id": "footer_note",
+      "order_idx": 8,
+      "phase": "landing",
+      "kind": "text",
+      "bbox": [
+        0,
+        2384,
+        375,
+        78
+      ],
+      "y_top_pct": 0.9683,
+      "sticky": false,
+      "interactive": false,
+      "text": "BIBO 작동 시험용 합성 페이지 · 별빛라운지는 가상 브랜드입니다",
+      "text_chars": 37,
+      "urgency": "none",
+      "source": "dom",
+      "evidence": [
+        "p.foot#footer_note"
+      ]
+    },
+    {
+      "element_id": "s1_title",
+      "order_idx": 9,
+      "phase": "funnel",
+      "kind": "text",
+      "bbox": [
+        0,
+        56,
+        375,
+        83
+      ],
+      "y_top_pct": null,
+      "sticky": false,
+      "interactive": false,
+      "step_no": 1,
+      "text": "룰렛을 돌려 주세요 오늘 남은 기회 1회",
+      "text_chars": 22,
+      "urgency": "none",
+      "source": "dom",
+      "evidence": [
+        "1_step div.title#step_title: h1 '룰렛을 돌려 주세요' + p '오늘 남은 기회 1회'"
+      ]
+    },
+    {
+      "element_id": "s1_roulette",
+      "order_idx": 10,
+      "phase": "funnel",
+      "kind": "roulette",
+      "bbox": [
+        38,
+        167,
+        300,
+        383
+      ],
+      "y_top_pct": null,
+      "sticky": false,
+      "interactive": true,
+      "step_no": 1,
+      "interaction": "tap",
+      "label": "돌리기",
+      "fg": "#1C1B33",
+      "bg": "#FFD66B",
+      "contrast": 12.03,
+      "font_px": 18,
+      "urgency": "none",
+      "source": "dom",
+      "evidence": [
+        "1_step div.wheel#roulette_wheel: svg aria-label='경품 룰렛' (300x300) + button#roulette_spin '돌리기' [108,493,160,56]",
+        "fg/bg/contrast/font_px는 button#roulette_spin 값. 누르면 같은 장 div#result 문구만 바뀜(이동 없음)"
+      ]
+    },
+    {
+      "element_id": "s1_result",
+      "order_idx": 11,
+      "phase": "funnel",
+      "kind": "text",
+      "bbox": [
+        20,
+        573,
+        335,
+        54
+      ],
+      "y_top_pct": null,
+      "sticky": false,
+      "interactive": false,
+      "step_no": 1,
+      "text": "돌리기를 누르면 결과가 여기에 나와요.",
+      "text_chars": 21,
+      "urgency": "none",
+      "source": "dom",
+      "evidence": [
+        "1_step div.result#result (누르기 전 문구)"
+      ]
+    },
+    {
+      "element_id": "s1_btn_next",
+      "order_idx": 12,
+      "phase": "funnel",
+      "kind": "button",
+      "bbox": [
+        20,
+        648,
+        335,
+        52
+      ],
+      "y_top_pct": null,
+      "sticky": false,
+      "interactive": true,
+      "step_no": 1,
+      "label": "응모 정보 적으러 가기",
+      "fg": "#FFFFFF",
+      "bg": "#5B4FE0",
+      "contrast": 5.77,
+      "font_px": 17,
+      "interaction": "tap",
+      "href": "../2_step/index.html",
+      "destination": "funnel_step_2",
+      "external_url": null,
+      "urgency": "none",
+      "source": "dom",
+      "evidence": [
+        "1_step <a class=\"next\" id=\"btn_next\" href=\"../2_step/index.html\">",
+        "destination=funnel_step_2: href가 sources index 2"
+      ]
+    },
+    {
+      "element_id": "s2_title",
+      "order_idx": 13,
+      "phase": "funnel",
+      "kind": "text",
+      "bbox": [
+        0,
+        56,
+        375,
+        84
+      ],
+      "y_top_pct": null,
+      "sticky": false,
+      "interactive": false,
+      "step_no": 2,
+      "text": "경품 받을 정보를 적어 주세요 당첨되면 아래 정보로 경품을 보내 드려요",
+      "text_chars": 39,
+      "urgency": "none",
+      "source": "dom",
+      "evidence": [
+        "2_step div.title#step_title"
+      ]
+    },
+    {
+      "element_id": "s2_entry_form",
+      "order_idx": 14,
+      "phase": "funnel",
+      "kind": "form",
+      "bbox": [
+        0,
+        140,
+        375,
+        403
+      ],
+      "y_top_pct": null,
+      "sticky": false,
+      "interactive": true,
+      "step_no": 2,
+      "interaction": "tap",
+      "fields": [
+        {
+          "name": "name",
+          "type": "text",
+          "required": true,
+          "sensitive": false
+        },
+        {
+          "name": "phone",
+          "type": "phone",
+          "required": true,
+          "sensitive": true
+        },
+        {
+          "name": "zipcode",
+          "type": "address",
+          "required": true,
+          "sensitive": true
+        },
+        {
+          "name": "address",
+          "type": "address",
+          "required": true,
+          "sensitive": true
+        },
+        {
+          "name": "privacy_agree",
+          "type": "checkbox",
+          "required": true,
+          "sensitive": false
+        }
+      ],
+      "urgency": "none",
+      "source": "dom",
+      "evidence": [
+        "2_step form#entry_form: input name=name(required), input type=tel name=phone(required), input name=zipcode(required, placeholder '우편번호') + button '주소 찾기', input name=address(required, '상세 주소'), checkbox name=privacy_agree(required) '[필수] 경품 발송을 위한 개인정보 수집·이용에 동의합니다'",
+        "라벨마다 '*' 표시(span.req)"
+      ]
+    },
+    {
+      "element_id": "s2_btn_submit",
+      "order_idx": 15,
+      "phase": "funnel",
+      "kind": "button",
+      "bbox": [
+        20,
+        571,
+        335,
+        52
+      ],
+      "y_top_pct": null,
+      "sticky": false,
+      "interactive": true,
+      "step_no": 2,
+      "label": "응모 완료",
+      "fg": "#FFFFFF",
+      "bg": "#5B4FE0",
+      "contrast": 5.77,
+      "font_px": 17,
+      "interaction": "tap",
+      "href": null,
+      "destination": "in_place",
+      "external_url": null,
+      "urgency": "none",
+      "source": "dom",
+      "evidence": [
+        "2_step <button type=\"button\" class=\"submit\" id=\"btn_submit\" onclick=…>응모 완료</button>",
+        "destination=in_place: href 없음. 누르면 이동 없이 같은 장 안에서 JS onclick이 p#done을 '응모가 끝났어요. 발표일에 문자로 알려 드릴게요.'로 바꿈(응모가 그 자리에서 끝남). 2_step이 sources의 마지막 장"
+      ]
+    }
+  ]
+}

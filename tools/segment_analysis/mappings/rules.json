@@ -1,0 +1,73 @@
+{
+  "_설명": "명세서에 적힌 고정 규칙값. 코드는 이 파일에서 읽는다. 데이터에서 계산하는 값은 thresholds.json, 민감도 테스트에서 바꾸는 값은 age_shift.json에 있다.",
+  "age_groups": [
+    {"label": "19~29세", "min": 19, "max": 29},
+    {"label": "30대", "min": 30, "max": 39},
+    {"label": "40대", "min": 40, "max": 49},
+    {"label": "50대", "min": 50, "max": 59},
+    {"label": "60대", "min": 60, "max": 69},
+    {"label": "70대 이상", "min": 70, "max": null}
+  ],
+  "status": {
+    "employed": "취업자",
+    "unemployed": "실업자",
+    "inactive": "비경제활동인구"
+  },
+  "occupation_group_non_employed": {
+    "실업자": "구직중",
+    "비경제활동인구": "무직"
+  },
+  "occupation_groups_employed": ["IT·개발", "전문직", "사무·관리직", "서비스·판매직", "생산·기능·노무직"],
+  "former_occupation_pattern": "^전직 (.+), 현재 구직중$",
+  "grades": 5,
+  "ocean": {"center": 50, "scale": 10, "raw_decimals": 6},
+  "t1": {
+    "inactive_job_bonus": 0,
+    "major_bonus": {"정보통신기술": 1},
+    "skill_bonus_steps": [
+      {"min_items": 1, "bonus": 1},
+      {"min_items": 3, "bonus": 2}
+    ]
+  },
+  "t2": {
+    "education_score": {
+      "무학": 1,
+      "초등학교": 1,
+      "중학교": 2,
+      "고등학교": 3,
+      "2~3년제 전문대학": 4,
+      "4년제 대학교": 4,
+      "대학원": 5
+    },
+    "_설명": "원점수 = 연령대 이동값 + rho(age_shift.json) × 학력 신호 + ocean_weights의 가중합 + noise_weight × 개인 난수. 계수의 제곱합은 1이다.",
+    "ocean_weights": {"openness": 0.4, "conscientiousness": 0.2},
+    "noise_weight": 0.8
+  },
+  "t3": {
+    "_설명": "원점수 = 표준화(ocean_weights의 가중합) + 연령대 이동값.",
+    "ocean_weights": {"openness": 1.0, "extraversion": 0.6}
+  },
+  "t5": {
+    "_설명": "원점수 = 표준화(ocean_weights의 가중합). 연령대 이동값 없음.",
+    "ocean_weights": {"conscientiousness": -1.0, "neuroticism": 1.0, "extraversion": 1.0}
+  },
+  "t7": {
+    "_설명": "신호 = 표준화(signal_weights.education × 학력 신호 + signal_weights.personality × 표준화(personality_weights의 가중합)). 원점수 = 연령대 이동값 + rho(age_shift.json) × 신호 + sqrt(1 - rho^2) × 개인 난수.",
+    "personality_weights": {"conscientiousness": 2.0, "agreeableness": 1.0},
+    "signal_weights": {"education": 1.0, "personality": 1.0}
+  },
+  "interest": {
+    "max_count": 2,
+    "center": {"0": 3.0, "1": 4.5, "2": 5.0},
+    "noise_scale": 0.7,
+    "cuts": [1.5, 2.5, 3.5, 4.5]
+  },
+  "t6": {
+    "income_order_low_to_high": [
+      "85만원미만", "85~150만원", "150~250만원", "250~350만원", "350~450만원",
+      "450~550만원", "550~650만원", "650~800만원", "800~1000만원", "1000만원이상"
+    ],
+    "non_employed_base": 3,
+    "housing_tenure_adjust": {"자가": -1, "무상": 0, "전·월세": 1}
+  }
+}

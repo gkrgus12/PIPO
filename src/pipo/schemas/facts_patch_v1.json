@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "bibo/facts_patch_v1.json",
+  "title": "PIPO 사람이 확인한 사실 덧붙이기 v1",
+  "description": "하네스가 못 읽은 사실(이미지 안의 문구, 스크립트로 정해지는 것)을 사람이 확인해 덧붙이는 입력. 사실만 적고 등급·판단은 적지 않는다. 덧붙인 뒤의 요소 사실 전체를 schemas/page_facts_v1.json으로 다시 검증한다.",
+  "type": "object",
+  "required": [
+    "schema_version"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "facts-patch-v1"
+    },
+    "note": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "누가 언제 무엇을 보고 확인했는지 (기계는 읽지 않음)"
+    },
+    "page": {
+      "type": "object",
+      "description": "문서 최상위 사실. 값은 page_facts_v1의 같은 이름 필드와 같은 형식. 적은 키만 바뀜",
+      "additionalProperties": false,
+      "properties": {
+        "capture_status": {},
+        "min_spend_krw": {},
+        "auth": {},
+        "tasks": {},
+        "conditions": {},
+        "invite": {},
+        "required_hscroll_px": {},
+        "modal_checked": {}
+      }
+    },
+    "not_cta_elements": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}, "description": "사람이 참여 버튼이 아니라고 표시한 요소의 element_id (2026-12-06). 요소 사실에서 kind가 cta인 것만 가리킬 수 있고, 덧붙이면 그 요소의 kind가 button(화면 안 조작, 누르는 행동을 계산하지 않음)으로 바뀐다. 그 밖의 값은 하네스가 잰 그대로다. cta_elements·elements보다 먼저 적용된다"},
+    "cta_elements": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "사람이 참여 버튼이라고 고른 요소의 element_id (2026-12-06). 하네스가 남긴 후보(x_cta_candidates) 중에 사람이 고른 것. 요소 사실에서 kind가 button·link인 것과, 누를 수 있는 것이 든 반복 묶음(kind info, x_repeat.clickable > 0)만 가리킬 수 있고, 덧붙이면 그 요소의 kind가 cta(누를 수 있음)로 바뀐다. 그 밖의 값(크기·색·위치)은 하네스가 잰 그대로다. 묶음은 예외: 버튼 하나가 아니므로 bbox·font_px·contrast를 null(못 잼)로 두고 잰 묶음 상자는 x_group_bbox에 남긴다. elements보다 먼저 적용된다"
+    },
+    "elements": {
+      "type": "object",
+      "description": "요소 사실. 키 = element_id (요소 사실에 있는 것만). 적은 키만 바뀜. fields는 name이 같은 칸에 덧씌움",
+      "additionalProperties": {
+        "type": "object",
+        "minProperties": 1,
+        "propertyNames": {
+          "not": {
+            "enum": [
+              "element_id",
+              "order_idx",
+              "phase",
+              "step_no",
+              "kind",
+              "bbox",
+              "source",
+              "evidence"
+            ]
+          }
+        }
+      }
+    },
+    "answers": {
+      "type": "array",
+      "description": "사실 확인 화면에서 고른 답의 기록 (리포트의 '직접 확인한 사실' 표에 그대로 보여 줌). 계산에 쓰지 않는다. 모르겠어요로 둔 질문은 answered=false",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "question",
+          "answer",
+          "answered"
+        ],
+        "properties": {
+          "question": {
+            "type": "string"
+          },
+          "answer": {
+            "type": "string"
+          },
+          "answered": {
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  }
+}

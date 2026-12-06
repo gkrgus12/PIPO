@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>모락페이 첫 결제 미션</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif;color:#10233D;background:#FFFFFF;line-height:1.5}
+.top{height:52px;display:flex;align-items:center;padding:0 20px;font-size:16px;font-weight:700;border-bottom:1px solid #E1E8F0}
+.prog{padding:16px 20px 0;font-size:14px;color:#1E6FD9;font-weight:700}
+.title{padding:6px 20px 0}
+.title h1{font-size:22px}
+.m{margin:20px 20px 0;padding:20px;border-radius:14px;background:#E8F1FD}
+.m .bar{margin-top:12px;height:10px;border-radius:5px;background:#CFDAE8}
+.m .bar i{display:block;width:0;height:10px;border-radius:5px;background:#1E6FD9}
+.m p{font-size:14px;color:#46607F;margin-top:8px}
+.qr{margin:24px auto 0;width:180px;height:180px;background:repeating-linear-gradient(90deg,#10233D 0 10px,#FFFFFF 10px 20px)}
+.next{display:block;margin:28px 20px 0;width:335px;height:52px;line-height:52px;border-radius:12px;background:#1E6FD9;color:#FFFFFF;font-size:17px;font-weight:700;text-align:center;text-decoration:none}
+.foot{padding:28px 20px;font-size:12px;color:#8090A6;text-align:center}
+</style>
+</head>
+<body>
+<div class="top">모락페이</div>
+<p class="prog" id="progress">미션 3 / 3</p>
+<div class="title"><h1>가맹점에서 첫 결제를 해 주세요</h1></div>
+<div class="m" id="mission_pay">
+  <b>5,000원 이상 결제하기</b>
+  <div class="bar"><i></i></div>
+  <p>0 / 1 완료 · 결제하면 다음 날 캐시백이 들어와요</p>
+</div>
+<div class="qr" id="pay_qr"></div>
+<a class="next" id="btn_store" href="https://example.com/morakpay/stores">가맹점 찾아서 결제하러 가기</a>
+<p class="foot">BIBO 작동 시험용 합성 페이지 · 가상 브랜드</p>
+</body>
+</html>

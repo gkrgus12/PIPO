@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>다솜리서치 퀴즈</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif;color:#1F2A24;background:#FFFFFF;line-height:1.5}
+.top{height:52px;display:flex;align-items:center;padding:0 20px;font-size:16px;font-weight:700;border-bottom:1px solid #E3E8E5}
+.prog{margin:16px 20px 0}
+.prog .bar{height:8px;border-radius:4px;background:#E3E8E5}
+.prog .bar i{display:block;width:50%;height:8px;border-radius:4px;background:#3A7D5C}
+.prog span{font-size:13px;color:#3A7D5C;font-weight:700}
+.qz{padding:8px 20px 0}
+.qz h2{font-size:17px;margin-top:20px}
+.qz label{display:flex;align-items:center;gap:10px;height:44px;margin-top:6px;padding:0 12px;border:1px solid #D5DDD8;border-radius:8px;font-size:15px}
+.next{display:block;margin:28px 20px 0;width:335px;height:52px;line-height:52px;border-radius:10px;background:#3A7D5C;color:#FFFFFF;font-size:17px;font-weight:700;text-align:center;text-decoration:none}
+.foot{padding:28px 20px;font-size:12px;color:#8A948F;text-align:center}
+</style>
+</head>
+<body>
+<div class="top">겨울 생활 퀴즈</div>
+<div class="prog" id="progress"><div class="bar"><i></i></div><span>50%</span></div>
+<form class="qz" id="quiz_form" onsubmit="return false">
+  <h2>Q1. 실내 적정 겨울 난방 온도로 많이 권하는 범위는?</h2>
+  <label><input type="radio" name="q1">14~16도</label>
+  <label><input type="radio" name="q1">18~20도</label>
+  <label><input type="radio" name="q1">24~26도</label>
+  <h2>Q2. 동파를 막으려면 수도꼭지를 어떻게 두나요?</h2>
+  <label><input type="radio" name="q2">완전히 잠근다</label>
+  <label><input type="radio" name="q2">물이 조금 흐르게 둔다</label>
+  <h2>Q3. 겨울철 실내 습도로 많이 권하는 범위는?</h2>
+  <label><input type="radio" name="q3">20~30%</label>
+  <label><input type="radio" name="q3">40~60%</label>
+  <label><input type="radio" name="q3">70~80%</label>
+</form>
+<a class="next" id="btn_next" href="../2_step/index.html">다음 (설문)</a>
+<p class="foot">BIBO 작동 시험용 합성 페이지 · 가상 브랜드</p>
+</body>
+</html>

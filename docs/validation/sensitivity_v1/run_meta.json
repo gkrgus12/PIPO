@@ -1,0 +1,32 @@
+{
+ "age_range": [
+  19,
+  99
+ ],
+ "base_seed": 42,
+ "n_bots": 10000,
+ "noise_pp": {
+  "heavy": 0.0,
+  "light": 0.451298,
+  "mid": 0.150266
+ },
+ "noise_seeds": [
+  42,
+  43,
+  44,
+  45,
+  46
+ ],
+ "pool_version": "v0.9",
+ "quick": false,
+ "rule_met": true,
+ "sizes": [
+  100,
+  300,
+  1000,
+  3000,
+  10000
+ ],
+ "std_limit_pp": 1.0,
+ "topic": "shopping"
+}

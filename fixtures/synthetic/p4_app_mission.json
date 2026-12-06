@@ -1,0 +1,685 @@
+{
+  "_notes": [
+    "사실만 기록. 등급(1~5)·점수·좋고 나쁨 판단 없음. 등급은 config/element_rulebook_v1.csv가 정함.",
+    "작동 시험용 합성 페이지(가상 브랜드)의 정답지. 엔진 규칙·임시값 결정이나 V1 판정 근거로 쓰지 않음 (통합_구현계획.md 0-1 원칙 6).",
+    "측정: testpages/synthetic/ 를 python -m http.server 8031 (127.0.0.1)로 띄우고 Claude 내장 브라우저에서 장마다 염. 뷰포트 CSS 375x812, devicePixelRatio 2, 모바일 UA 에뮬레이션. 글꼴은 측정 PC의 Malgun Gothic(첫 후보)으로 그려짐: 다른 글꼴이면 줄바꿈이 달라져 높이·y가 바뀔 수 있음.",
+    "page_height_px = landing의 document.documentElement.scrollHeight (600px씩 끝까지 스크롤한 뒤 맨 위로 돌아와 측정).",
+    "bbox = [x, y_top, w, h] CSS px, getBoundingClientRect() + scrollY(=0), 반올림. landing은 landing 맨 위 기준, funnel은 그 장의 맨 위 기준. 측정 대상은 HTML id 노드(정답지 element_id = 그 id).",
+    "y_top_pct = bbox[1] / page_height_px, 소수 4자리 반올림. funnel 요소는 장이 달라 null (bbox는 있음).",
+    "sticky = 요소 또는 조상의 getComputedStyle position이 fixed/sticky. sticky 요소 bbox는 scrollY=0일 때 값(화면 위치와 같음). order_idx는 sticky를 landing 맨 뒤에 둠.",
+    "contrast = WCAG 2.x 대비비 (L1 + 0.05) / (L2 + 0.05), L1 >= L2. L = 0.2126 R + 0.7152 G + 0.0722 B, 각 채널 c = sRGB/255, c <= 0.04045 이면 c/12.92, 아니면 ((c + 0.055)/1.055)^2.4. 소수 2자리 반올림.",
+    "fg = 버튼(a·button) 노드의 getComputedStyle color, bg = 그 노드부터 조상으로 올라가며 처음 나오는 불투명 background-color(모두 단색, background-image 없음, opacity 1). font_px = 버튼 노드의 font-size.",
+    "text = 노드 innerText의 연속 공백을 하나로 줄인 것의 앞 80자, text_chars = 그 전체 길이. 여러 노드를 합친 요소는 '손으로 판단한 부분'에 적음. form·auth 요소는 text를 넣지 않음(select option 글이 섞임), 대신 fields.",
+    "fields = form 안 input·select (type=hidden·button 없음). name = name 속성, type = input type 또는 phone(tel)·address(우편번호·주소)·payment_card(카드 번호)·select·checkbox·radio, required = required 속성 유무, sensitive = 전화번호·주소·신분증·금융·생체 정보면 true.",
+    "destination 규칙(facesign 정답지와 같음): href가 sources 안 funnel 장을 가리키면 funnel_step_<그 장 index>, sources 밖 다른 문서·사이트면 external. 누르면 이동 없이 같은 장 안에서 JS onclick으로 처리되고, 바뀐 문구가 참여가 그 자리에서 끝났다고 말하는 버튼(쿠폰 발급 완료, 응모·설문 제출 완료, 링크 복사 완료)은 in_place. 같은 방식이라도 바뀐 문구가 '~ 화면(창)은 이 시험 페이지에 없어요'처럼 실제 다음 화면이 sources에 없다고 말하는 버튼은 가는 곳을 페이지에서 알 수 없어 unknown(문구로 추측하지 않음). external_url = 외부로 가는 버튼의 href 절대 URL, 그 밖은 null.",
+    "progress: 'n / m' 꼴 글자(1 / 4 단계, 미션 1 / 3, 0 / 3명)는 step, 'n%' 글자와 막대는 percent.",
+    "funnel 장의 '다음'·'제출' 버튼은 kind=button(엔진 cta가 아님), 그 장의 주 요소(form·auth·app_install·roulette·quiz·mission) 뒤에 둠.",
+    "요소로 넣지 않은 것: 각 장 맨 위 브랜드 막대(header, .top), 빈 결과 문구 자리(p.toast, p.done: 누르기 전 글 없음), funnel 장 맨 아래 '시험용 합성 페이지' 문구. landing 맨 아래 footer_note는 요소로 넣음.",
+    "landing CTA 3개: 첫 화면 cta_top(funnel_step_1), 화면 고정 cta_floating(같은 href), 외부 cta_store_external.",
+    "funnel 4장: 앱 설치 → 휴대폰 본인인증 → 카드 등록 → 첫 결제 미션.",
+    "손으로 판단: hero bbox는 section.hero [0,52,375,269] 중 안에 든 혜택 상자(benefit_cashback, y 189) 위까지로 자름 → [0,52,375,137]. hero benefit은 h1 '20% 돌려드려요'만 보고 rate 20(문구에 '최대'·상한 없음), 상한은 benefit_cashback에 있음.",
+    "손으로 판단: card_expiry·card_password2·pay_pin은 카드·결제 정보라 sensitive=true (스키마 '금융' 항목으로 읽음)."
+  ],
+  "schema_version": "v1",
+  "page_id": "syn_p4_app_mission",
+  "harness_version": "manual-v1",
+  "captured_at": "2026-11-29",
+  "mock_state": null,
+  "sources": [
+    {
+      "index": 0,
+      "kind": "folder",
+      "ref": "testpages/synthetic/p4_app_mission/0_landing",
+      "sha256": "3505f79e55b8e2cbb01e58d1a80f618a714d3437e0a00c1080e49df220328889"
+    },
+    {
+      "index": 1,
+      "kind": "folder",
+      "ref": "testpages/synthetic/p4_app_mission/1_step",
+      "sha256": "d2f8b087bacc34be14bc60f94883da569740f796d0f2557f11e22f07f488b8c8"
+    },
+    {
+      "index": 2,
+      "kind": "folder",
+      "ref": "testpages/synthetic/p4_app_mission/2_step",
+      "sha256": "e1748c63129193ae723bcd52800622746271c4478202343fdbd462836b6af984"
+    },
+    {
+      "index": 3,
+      "kind": "folder",
+      "ref": "testpages/synthetic/p4_app_mission/3_step",
+      "sha256": "4926583771476dc159c8a6e91b1c4d953f33ecbe3705b44a9565dc5f7e6832b9"
+    },
+    {
+      "index": 4,
+      "kind": "folder",
+      "ref": "testpages/synthetic/p4_app_mission/4_step",
+      "sha256": "194e09b382843a684bfa2fc78f0e391b596cb458c919417553288f9c0f45560c"
+    }
+  ],
+  "viewport": {
+    "w": 375,
+    "h": 812,
+    "device": "mobile"
+  },
+  "page_height_px": 1839,
+  "modal_checked": true,
+  "warnings": [],
+  "elements": [
+    {
+      "element_id": "hero",
+      "order_idx": 0,
+      "phase": "landing",
+      "kind": "hero",
+      "bbox": [
+        0,
+        52,
+        375,
+        137
+      ],
+      "y_top_pct": 0.0283,
+      "sticky": false,
+      "interactive": false,
+      "text": "2026.11.20 - 2026.12.31 앱 설치하고 첫 결제하면 20% 돌려드려요",
+      "text_chars": 47,
+      "benefit": {
+        "type": "rate",
+        "amount_krw": null,
+        "rate_pct": 20,
+        "cap_krw": null,
+        "text": "앱 설치하고 첫 결제하면 20% 돌려드려요"
+      },
+      "urgency": "deadline",
+      "urgency_detail": {
+        "deadline_text": "2026.11.20 - 2026.12.31",
+        "deadline_at": "2026-12-31",
+        "remaining": null
+      },
+      "source": "dom",
+      "evidence": [
+        "section.hero: p.period '2026.11.20 - 2026.12.31' + h1 '앱 설치하고 첫 결제하면<br>20% 돌려드려요' (div.ben#benefit_cashback 위까지)"
+      ]
+    },
+    {
+      "element_id": "benefit_cashback",
+      "order_idx": 1,
+      "phase": "landing",
+      "kind": "benefit",
+      "bbox": [
+        20,
+        189,
+        335,
+        132
+      ],
+      "y_top_pct": 0.1028,
+      "sticky": false,
+      "interactive": false,
+      "text": "최대 10,000원 첫 결제 금액의 20% 캐시백 · 1인 1회",
+      "text_chars": 35,
+      "benefit": {
+        "type": "max",
+        "amount_krw": null,
+        "rate_pct": 20,
+        "cap_krw": 10000,
+        "text": "최대 10,000원 / 첫 결제 금액의 20% 캐시백 · 1인 1회"
+      },
+      "urgency": "none",
+      "source": "dom",
+      "evidence": [
+        "div.ben#benefit_cashback: b '최대 10,000원' + span '첫 결제 금액의 20% 캐시백 · 1인 1회'"
+      ]
+    },
+    {
+      "element_id": "cta_top",
+      "order_idx": 2,
+      "phase": "landing",
+      "kind": "cta",
+      "bbox": [
+        20,
+        339,
+        335,
+        54
+      ],
+      "y_top_pct": 0.1843,
+      "sticky": false,
+      "interactive": true,
+      "label": "앱 설치하고 혜택 받기",
+      "fg": "#FFFFFF",
+      "bg": "#1E6FD9",
+      "contrast": 4.85,
+      "font_px": 17,
+      "interaction": "tap",
+      "href": "../1_step/index.html",
+      "destination": "funnel_step_1",
+      "external_url": null,
+      "urgency": "none",
+      "source": "dom",
+      "evidence": [
+        "<a class=\"btn\" id=\"cta_top\" href=\"../1_step/index.html\">",
+        "destination=funnel_step_1: href가 sources index 1"
+      ]
+    },
+    {
+      "element_id": "phone_img",
+      "order_idx": 3,
+      "phase": "landing",
+      "kind": "decor",
+      "bbox": [
+        98,
+        421,
+        180,
+        320
+      ],
+      "y_top_pct": 0.2289,
+      "sticky": false,
+      "interactive": false,
+      "alt": null,
+      "source": "dom",
+      "evidence": [
+        "div.phone#phone_img: 휴대폰 모양 CSS 블록(글·alt 없음)"
+      ]
+    },
+    {
+      "element_id": "mission_guide",
+      "order_idx": 4,
+      "phase": "landing",
+      "kind": "guide",
+      "bbox": [
+        0,
+        741,
+        375,
+        302
+      ],
+      "y_top_pct": 0.4029,
+      "sticky": false,
+      "interactive": false,
+      "text": "미션 3개만 하면 끝 미션 1모락페이 앱 설치하기 미션 2본인인증하고 카드 등록하기 미션 3가맹점에서 5,000원 이상 첫 결제하기",
+      "text_chars": 73,
+      "urgency": "none",
+      "source": "dom",
+      "evidence": [
+        "section.mission#mission_guide: h2 '미션 3개만 하면 끝' + li 3개 (b '미션 n' 뒤 공백 없이 이어져 innerText가 '미션 1모락페이…')"
+      ]
+    },
+    {
+      "element_id": "cta_store_external",
+      "order_idx": 5,
+      "phase": "landing",
+      "kind": "cta",
+      "bbox": [
+        20,
+        1067,
+        335,
+        44
+      ],
+      "y_top_pct": 0.5802,
+      "sticky": false,
+      "interactive": true,
+      "label": "결제할 수 있는 가맹점 보기",
+      "fg": "#1E6FD9",
+      "bg": "#FFFFFF",
+      "contrast": 4.85,
+      "font_px": 15,
+      "interaction": "tap",
+      "href": "https://example.com/morakpay/stores",
+      "destination": "external",
+      "external_url": "https://example.com/morakpay/stores",
+      "urgency": "none",
+      "source": "dom",
+      "evidence": [
+        "<a class=\"link-out\" id=\"cta_store_external\" href=\"https://example.com/morakpay/stores\" target=\"_blank\">",
+        "destination=external: sources 밖. bg #FFFFFF = a 자체 배경 투명, 조상 body 배경"
+      ]
+    },
+    {
+      "element_id": "faq_block",
+      "order_idx": 6,
+      "phase": "landing",
+      "kind": "notice",
+      "bbox": [
+        0,
+        1147,
+        375,
+        260
+      ],
+      "y_top_pct": 0.6237,
+      "sticky": false,
+      "interactive": false,
+      "text": "자주 묻는 질문 캐시백은 언제 들어오나요? 첫 결제 다음 날 오후까지 모락페이 머니로 들어옵니다. 이미 앱을 쓰고 있어요. 이 이벤트는 모락페이",
+      "text_chars": 143,
+      "urgency": "none",
+      "source": "dom",
+      "evidence": [
+        "section.faq#faq_block: h3 + dt 3개·dd 3개 (모두 보임, 접기 없음)"
+      ]
+    },
+    {
+      "element_id": "notice_block",
+      "order_idx": 7,
+      "phase": "landing",
+      "kind": "notice",
+      "bbox": [
+        0,
+        1407,
+        375,
+        265
+      ],
+      "y_top_pct": 0.7651,
+      "sticky": false,
+      "interactive": false,
+      "text": "유의사항 이벤트 기간은 2026년 11월 20일부터 2026년 12월 31일까지입니다. 캐시백은 첫 결제 금액의 20%이며 최대 10,000원까",
+      "text_chars": 154,
+      "urgency": "deadline",
+      "urgency_detail": {
+        "deadline_text": "이벤트 기간은 2026년 11월 20일부터 2026년 12월 31일까지입니다.",
+        "deadline_at": "2026-12-31",
+        "remaining": null
+      },
+      "source": "dom",
+      "evidence": [
+        "section.notice#notice_block: h3 '유의사항' + li 4개"
+      ]
+    },
+    {
+      "element_id": "footer_note",
+      "order_idx": 8,
+      "phase": "landing",
+      "kind": "text",
+      "bbox": [
+        0,
+        1672,
+        375,
+        78
+      ],
+      "y_top_pct": 0.9092,
+      "sticky": false,
+      "interactive": false,
+      "text": "BIBO 작동 시험용 합성 페이지 · 모락페이는 가상 브랜드입니다",
+      "text_chars": 36,
+      "urgency": "none",
+      "source": "dom",
+      "evidence": [
+        "p.foot#footer_note"
+      ]
+    },
+    {
+      "element_id": "cta_floating",
+      "order_idx": 9,
+      "phase": "landing",
+      "kind": "cta",
+      "bbox": [
+        20,
+        740,
+        335,
+        52
+      ],
+      "y_top_pct": 0.4024,
+      "sticky": true,
+      "interactive": true,
+      "label": "모락페이 앱 받기",
+      "fg": "#FFFFFF",
+      "bg": "#10233D",
+      "contrast": 15.79,
+      "font_px": 17,
+      "interaction": "tap",
+      "href": "../1_step/index.html",
+      "destination": "funnel_step_1",
+      "external_url": null,
+      "urgency": "none",
+      "source": "dom",
+      "evidence": [
+        "div.floating#floating_area { position: fixed; bottom: 0 } [0,727,375,85] > a#cta_floating href=\"../1_step/index.html\"",
+        "destination=funnel_step_1: cta_top과 같은 href"
+      ]
+    },
+    {
+      "element_id": "s1_app_icon",
+      "order_idx": 10,
+      "phase": "funnel",
+      "kind": "decor",
+      "bbox": [
+        140,
+        181,
+        96,
+        96
+      ],
+      "y_top_pct": null,
+      "sticky": false,
+      "interactive": false,
+      "step_no": 1,
+      "alt": null,
+      "source": "dom",
+      "evidence": [
+        "1_step div.icon#app_icon (앱 아이콘 모양 CSS 블록)"
+      ]
+    },
+    {
+      "element_id": "s1_app_install",
+      "order_idx": 11,
+      "phase": "funnel",
+      "kind": "app_install",
+      "bbox": [
+        0,
+        277,
+        375,
+        148
+      ],
+      "y_top_pct": null,
+      "sticky": false,
+      "interactive": true,
+      "step_no": 1,
+      "text": "앱 마켓 A에서 받기 앱 마켓 B에서 받기",
+      "text_chars": 23,
+      "interaction": "tap",
+      "progress": "step",
+      "external_url": null,
+      "urgency": "none",
+      "source": "dom",
+      "evidence": [
+        "1_step div.stores#app_install_block: a#store_a href=\"https://example.com/appstore/morakpay\" '앱 마켓 A에서 받기' [20,311,335,52] #FFFFFF/#10233D, a#store_b href=\"https://example.com/appstore2/morakpay\" '앱 마켓 B에서 받기' [20,373,335,52]",
+        "external_url=null: 앱 마켓 링크가 2개라 한 값으로 적지 않음(위 evidence에 둘 다)",
+        "progress=step: p.prog#progress '미션 1 / 3'",
+        "h1 '모락페이 앱을 설치해 주세요' / p '설치한 뒤 앱을 열면 다음 미션으로 이어져요'"
+      ]
+    },
+    {
+      "element_id": "s1_install_guide",
+      "order_idx": 12,
+      "phase": "funnel",
+      "kind": "guide",
+      "bbox": [
+        20,
+        449,
+        335,
+        95
+      ],
+      "y_top_pct": null,
+      "sticky": false,
+      "interactive": false,
+      "step_no": 1,
+      "text": "설치 용량 약 80MB · 휴대폰 OS 최신 버전에서 설치를 권장해요. 와이파이에서 받으면 데이터가 들지 않아요.",
+      "text_chars": 63,
+      "urgency": "none",
+      "source": "dom",
+      "evidence": [
+        "1_step div.guide#install_guide"
+      ]
+    },
+    {
+      "element_id": "s1_btn_next",
+      "order_idx": 13,
+      "phase": "funnel",
+      "kind": "button",
+      "bbox": [
+        20,
+        568,
+        335,
+        52
+      ],
+      "y_top_pct": null,
+      "sticky": false,
+      "interactive": true,
+      "step_no": 1,
+      "label": "설치했어요, 다음",
+      "fg": "#FFFFFF",
+      "bg": "#1E6FD9",
+      "contrast": 4.85,
+      "font_px": 17,
+      "interaction": "tap",
+      "href": "../2_step/index.html",
+      "destination": "funnel_step_2",
+      "external_url": null,
+      "urgency": "none",
+      "source": "dom",
+      "evidence": [
+        "1_step a#btn_next href=\"../2_step/index.html\""
+      ]
+    },
+    {
+      "element_id": "s2_auth_form",
+      "order_idx": 14,
+      "phase": "funnel",
+      "kind": "auth",
+      "bbox": [
+        0,
+        128,
+        375,
+        194
+      ],
+      "y_top_pct": null,
+      "sticky": false,
+      "interactive": true,
+      "step_no": 2,
+      "interaction": "tap",
+      "progress": "step",
+      "fields": [
+        {
+          "name": "phone",
+          "type": "phone",
+          "required": true,
+          "sensitive": true
+        },
+        {
+          "name": "auth_code",
+          "type": "text",
+          "required": true,
+          "sensitive": false
+        }
+      ],
+      "urgency": "none",
+      "source": "dom",
+      "evidence": [
+        "2_step form#auth_form: input type=tel name=phone(required) + button '인증번호 받기', input name=auth_code(required) '인증번호 6자리'",
+        "progress=step: p.prog '미션 2 / 3 (1)'"
+      ]
+    },
+    {
+      "element_id": "s2_btn_next",
+      "order_idx": 15,
+      "phase": "funnel",
+      "kind": "button",
+      "bbox": [
+        20,
+        350,
+        335,
+        52
+      ],
+      "y_top_pct": null,
+      "sticky": false,
+      "interactive": true,
+      "step_no": 2,
+      "label": "인증 완료",
+      "fg": "#FFFFFF",
+      "bg": "#1E6FD9",
+      "contrast": 4.85,
+      "font_px": 17,
+      "interaction": "tap",
+      "href": "../3_step/index.html",
+      "destination": "funnel_step_3",
+      "external_url": null,
+      "urgency": "none",
+      "source": "dom",
+      "evidence": [
+        "2_step a#btn_next href=\"../3_step/index.html\""
+      ]
+    },
+    {
+      "element_id": "s3_card_img",
+      "order_idx": 16,
+      "phase": "funnel",
+      "kind": "decor",
+      "bbox": [
+        20,
+        148,
+        335,
+        120
+      ],
+      "y_top_pct": null,
+      "sticky": false,
+      "interactive": false,
+      "step_no": 3,
+      "alt": null,
+      "source": "dom",
+      "evidence": [
+        "3_step div.card#card_img (카드 모양 CSS 블록)"
+      ]
+    },
+    {
+      "element_id": "s3_card_form",
+      "order_idx": 17,
+      "phase": "funnel",
+      "kind": "form",
+      "bbox": [
+        0,
+        268,
+        375,
+        287
+      ],
+      "y_top_pct": null,
+      "sticky": false,
+      "interactive": true,
+      "step_no": 3,
+      "interaction": "tap",
+      "progress": "step",
+      "fields": [
+        {
+          "name": "card_number",
+          "type": "payment_card",
+          "required": true,
+          "sensitive": true
+        },
+        {
+          "name": "card_expiry",
+          "type": "text",
+          "required": true,
+          "sensitive": true
+        },
+        {
+          "name": "card_password2",
+          "type": "password",
+          "required": true,
+          "sensitive": true
+        },
+        {
+          "name": "pay_pin",
+          "type": "password",
+          "required": true,
+          "sensitive": true
+        }
+      ],
+      "urgency": "none",
+      "source": "dom",
+      "evidence": [
+        "3_step form#card_form: card_number('카드 번호'), card_expiry('유효기간' MM/YY), card_password2('비밀번호 앞 2자리', password), pay_pin('결제 비밀번호 6자리 만들기', password), 모두 required",
+        "progress=step: p.prog '미션 2 / 3 (2)'"
+      ]
+    },
+    {
+      "element_id": "s3_btn_next",
+      "order_idx": 18,
+      "phase": "funnel",
+      "kind": "button",
+      "bbox": [
+        20,
+        583,
+        335,
+        52
+      ],
+      "y_top_pct": null,
+      "sticky": false,
+      "interactive": true,
+      "step_no": 3,
+      "label": "카드 등록",
+      "fg": "#FFFFFF",
+      "bg": "#1E6FD9",
+      "contrast": 4.85,
+      "font_px": 17,
+      "interaction": "tap",
+      "href": "../4_step/index.html",
+      "destination": "funnel_step_4",
+      "external_url": null,
+      "urgency": "none",
+      "source": "dom",
+      "evidence": [
+        "3_step a#btn_next href=\"../4_step/index.html\""
+      ]
+    },
+    {
+      "element_id": "s4_mission_pay",
+      "order_idx": 19,
+      "phase": "funnel",
+      "kind": "mission",
+      "bbox": [
+        20,
+        148,
+        335,
+        136
+      ],
+      "y_top_pct": null,
+      "sticky": false,
+      "interactive": false,
+      "step_no": 4,
+      "text": "5,000원 이상 결제하기 0 / 1 완료 · 결제하면 다음 날 캐시백이 들어와요",
+      "text_chars": 45,
+      "progress": "step",
+      "urgency": "none",
+      "source": "dom",
+      "evidence": [
+        "4_step div.m#mission_pay: b '5,000원 이상 결제하기', 진행 막대(폭 0), p '0 / 1 완료 · …' (안에 누를 수 있는 노드 없음 → interactive=false)",
+        "progress=step: '0 / 1 완료'. p.prog '미션 3 / 3'"
+      ]
+    },
+    {
+      "element_id": "s4_pay_qr",
+      "order_idx": 20,
+      "phase": "funnel",
+      "kind": "decor",
+      "bbox": [
+        98,
+        308,
+        180,
+        180
+      ],
+      "y_top_pct": null,
+      "sticky": false,
+      "interactive": false,
+      "step_no": 4,
+      "alt": null,
+      "source": "dom",
+      "evidence": [
+        "4_step div.qr#pay_qr (줄무늬 CSS 블록, alt 없음)"
+      ]
+    },
+    {
+      "element_id": "s4_btn_store",
+      "order_idx": 21,
+      "phase": "funnel",
+      "kind": "button",
+      "bbox": [
+        20,
+        516,
+        335,
+        52
+      ],
+      "y_top_pct": null,
+      "sticky": false,
+      "interactive": true,
+      "step_no": 4,
+      "label": "가맹점 찾아서 결제하러 가기",
+      "fg": "#FFFFFF",
+      "bg": "#1E6FD9",
+      "contrast": 4.85,
+      "font_px": 17,
+      "interaction": "tap",
+      "href": "https://example.com/morakpay/stores",
+      "destination": "external",
+      "external_url": "https://example.com/morakpay/stores",
+      "urgency": "none",
+      "source": "dom",
+      "evidence": [
+        "4_step a#btn_store href=\"https://example.com/morakpay/stores\"",
+        "destination=external: sources 밖"
+      ]
+    }
+  ]
+}

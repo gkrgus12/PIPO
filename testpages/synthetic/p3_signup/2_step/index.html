@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>온새미몰 회원가입 2/4 본인인증</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif;color:#2A2420;background:#FFFFFF;line-height:1.5}
+.top{height:56px;display:flex;align-items:center;padding:0 20px;font-size:16px;font-weight:700;border-bottom:1px solid #EEEEEE}
+.prog{padding:16px 20px 0;font-size:14px;color:#B5532A;font-weight:700}
+.title{padding:8px 20px 0}
+.title h1{font-size:22px}
+.title p{font-size:14px;color:#6B615A;margin-top:4px}
+form{padding:8px 20px 0}
+label{display:block;font-size:14px;font-weight:700;margin-top:18px}
+label .req{color:#D93B3B}
+input,select{display:block;width:100%;height:48px;margin-top:6px;border:1px solid #DDD5CC;border-radius:8px;padding:0 12px;font-size:16px;font-family:inherit;background:#FFFFFF}
+.row{display:flex;gap:8px}
+.row input{flex:1}
+.row button{width:104px;height:48px;margin-top:6px;border:0;border-radius:8px;background:#F1EAE2;color:#2A2420;font-size:14px;font-family:inherit}
+.next{display:block;margin:28px 20px 0;width:335px;height:52px;line-height:52px;border-radius:12px;background:#B5532A;color:#FFFFFF;font-size:17px;font-weight:700;text-align:center;text-decoration:none}
+.foot{padding:28px 20px;font-size:12px;color:#888888;text-align:center}
+</style>
+</head>
+<body>
+<div class="top">회원가입</div>
+<p class="prog" id="progress">2 / 4 단계</p>
+<div class="title"><h1>휴대폰 본인인증</h1><p>가입은 한 사람당 하나의 계정만 만들 수 있어요</p></div>
+<form id="auth_form" onsubmit="return false">
+  <label for="a_name">이름 <span class="req">*</span></label>
+  <input type="text" id="a_name" name="name" required>
+  <label for="a_birth">생년월일 8자리 <span class="req">*</span></label>
+  <input type="text" id="a_birth" name="birthdate" placeholder="19990101" inputmode="numeric" required>
+  <label for="a_carrier">통신사 <span class="req">*</span></label>
+  <select id="a_carrier" name="carrier" required><option>선택</option><option>통신사 A</option><option>통신사 B</option><option>통신사 C</option><option>알뜰폰</option></select>
+  <label for="a_phone">휴대폰 번호 <span class="req">*</span></label>
+  <div class="row"><input type="tel" id="a_phone" name="phone" required><button type="button">인증번호 받기</button></div>
+  <label for="a_code">인증번호 6자리 <span class="req">*</span></label>
+  <input type="text" id="a_code" name="auth_code" inputmode="numeric" required>
+</form>
+<a class="next" id="btn_next" href="../3_step/index.html">인증하고 다음</a>
+<p class="foot">BIBO 작동 시험용 합성 페이지 · 가상 브랜드</p>
+</body>
+</html>
