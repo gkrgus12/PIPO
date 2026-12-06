@@ -5,9 +5,10 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "pipo"
 version = "0.1.0.dev0"
-description = "PIPO: 한국인 페르소나 봇 집단이 프로모션 페이지를 지나가게 해 어디서 왜 이탈하는지 미리 점검하는 규칙·확률 시뮬레이터 (실제 전환율 예측 아님)"
+description = "PIPO: 프로모션 페이지를 배포하기 전에 가상 집단의 모의 행동으로 미리 점검하는 도구. 저장한 HTML을 읽어 규칙표와 확률 계산으로 어디서 왜 그만두는지 리포트로 보여 준다"
 requires-python = ">=3.11"
-# readme·license는 배포 문서(docs/README_public.md)와 라이선스가 정해진 뒤 채움 (docs/release.md 2장)
+readme = "README.md"
+license = { text = "MIT" }
 keywords = ["simulation", "landing-page", "persona", "korean", "duckdb"]
 classifiers = [
   "Development Status :: 2 - Pre-Alpha",
@@ -29,8 +30,12 @@ dependencies = [
 [project.optional-dependencies]
 app = ["streamlit>=1.67", "playwright>=1.45", "pillow>=10"]
 harness = ["playwright>=1.45", "pillow>=10"]
-test = ["pytest>=8"]
+test = ["pytest>=8", "scipy>=1.11"]   # scipy: 봇 파일 만들기 테스트가 씀
 pool = ["scipy>=1.11"]   # 봇 파일을 원본에서 만들 때만 (pipo pool build, tools/segment_analysis의 채점 코드가 씀)
+
+[project.urls]
+Homepage = "https://github.com/gkrgus12/PIPO"
+Repository = "https://github.com/gkrgus12/PIPO"
 
 [project.scripts]
 pipo = "pipo.cli:main"
